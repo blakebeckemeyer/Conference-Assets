@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Private presenter | Prague</title><link rel="stylesheet" href="../Detroit-November-2026/presenter.css"><script src="presenter.js" defer></script></head>
+<body>
+  <header><h1>Private presenter console</h1><p class="warning"><strong>Share the audience window only.</strong> Move this console to a private display; whole-screen sharing exposes your notes.</p></header>
+  <main>
+    <p id="connection" role="status">Waiting for the audience deck. Open this console from Presenter in the deck.</p>
+    <section><p id="position">No deck connected</p><h2 id="current-title">Current slide</h2><p id="chapter"></p><div id="speaker-notes"></div></section>
+    <section><h2>Next slide</h2><p id="next-title">Waiting for the deck</p></section>
+    <nav aria-label="Control audience slides"><button id="back" disabled>Previous slide</button><button id="forward" disabled>Next slide</button></nav>
+    <section class="timer"><h2>60-minute timer</h2><output id="elapsed" aria-label="Elapsed talk time">00:00:00</output><button id="timer-toggle">Start timer</button><button id="timer-reset">Reset timer</button><p>Start when you begin. Slide target times are a guide, not an automatic timer.</p></section>
+    <p><a href="attendee-guide.html">Open the live demo run sheet</a></p>
+  </main>
+</body>
+</html>

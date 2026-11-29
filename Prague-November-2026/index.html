@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A practical 60-minute guide to low-code CI/CD in Power Platform and Microsoft Fabric.">
+  <title>Low-code CI/CD | Prague 2026</title>
+  <link rel="stylesheet" href="deck.css">
+  <script src="deck.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#cover">Skip to presentation</a>
+  <header class="brand"><img src="../Detroit-November-2026/assets/ais-primary.png" alt="Applied Information Sciences"></header>
+  <main id="deck" aria-label="Low-code CI/CD presentation">
+    <section class="slide cover active" id="cover" data-time="00:00–00:02">
+      <div><p class="eyebrow">POWER CONFERENCE · PRAGUE 2026</p><h1>Low-code<br><em>doesn't mean</em><br>low discipline.</h1><p class="lead">CI/CD across Power Platform and Microsoft Fabric</p><p class="small">Blake Beckemeyer · 60 minutes</p></div>
+      <div class="hero-graphic" aria-label="Build, review, release, verify"><span>BUILD</span><span>REVIEW</span><span>RELEASE</span><span>VERIFY</span></div>
+      <template class="speaker-notes"><p><strong>Opening · 2 minutes.</strong> The promise: ship a low-code change with the same clarity of ownership, review and evidence as any other application. Today includes one real Power Platform Git commit and one real managed deployment; other capabilities are patterns unless we demonstrate them. Introduce yourself on the next slide, then return to the release models. GitHub is the source-control surface, not a requirement to build a deployment framework in GitHub Actions.</p></template>
+    </section>
+    <section class="slide speaker" id="speaker" data-time="00:02–00:03">
+      <div class="speaker-profile">
+        <div><p class="eyebrow">HELLO, PRAGUE</p><h2>Blake Beckemeyer</h2><p class="speaker-role">Solutions Architect · Applied Information Sciences</p><div class="speaker-facts"><p><b>Professional tenor</b><span>I travel the country to sing and love collaborating on great music—especially Bach.</span></p><p><b>Low-code problem solver</b><span>I help organizations transform business processes and the way they use data.</span></p></div><p class="speaker-contact"><a href="https://blakebeckemeyer.com">blakebeckemeyer.com</a></p></div>
+        <figure class="contact-qr"><img src="assets/blake-contact-qr.png" alt="QR code for Blake Beckemeyer's website"><figcaption>Talk to me about low-code, ALM or consulting help.</figcaption></figure>
+      </div>
+      <template class="speaker-notes"><p><strong>1 minute.</strong> Introduce the two sides of the work: professional tenor and solutions architect. Mention that the same site is the easiest place to find performance information and start a low-code consulting conversation. The introduction is deliberately brief; the next slide returns directly to the release model. Invite attendees to scan the code if they want to continue the conversation after the session.</p></template>
+    </section>
+    <section class="slide" id="promise" data-time="00:03–00:04">
+      <p class="eyebrow">HOW MOST TEAMS SHIP TODAY</p><h2>Three release models.<br>Three different owners.</h2>
+      <div class="model-map">
+        <article><b>ENTERPRISE ORCHESTRATOR</b><span>Platform team owns the pipeline.</span><small>Octopus Deploy · Azure DevOps · GitHub</small></article>
+        <article><b>MANUAL HANDOFF</b><span>People coordinate the package.</span><small>Export · email/chat · import · inspect</small></article>
+        <article><b>PRODUCT PIPELINE</b><span>The product owns promotion.</span><small>Power Platform pipelines · Fabric deployment pipelines</small></article>
+      </div>
+      <p class="takeaway">The useful question is not “which tool?” It is “where can we add evidence?”</p>
+      <template class="speaker-notes"><p><strong>1 minute.</strong> Set up the three release models before showing each diagram. In an enterprise orchestrator, the platform or DevOps team owns the process and usually asks application teams to fit into a shared definition. In a manual handoff, makers and operators exchange the package and evidence informally. In a product pipeline, Power Platform or Fabric supplies the promotion engine. None of these is automatically good governance. The next three slides show where each model breaks and where low-code or Python extensions can help.</p></template>
+    </section>
+    <section class="slide dark" id="orchestrator-model" data-time="00:04–00:06">
+      <p class="eyebrow">MODEL 1 · ENTERPRISE ORCHESTRATOR</p><h2>The pipeline owns the release.</h2>
+      <div class="architecture"><div class="actor"><b>Maker team</b><span>Exports solution or commits source</span></div><i>→</i><div class="engine"><b>Shared orchestrator</b><span>YAML / jobs</span><span>Secrets</span><span>Enterprise approvals</span></div><i>→</i><div class="actor"><b>Target environment</b><span>Import, configure, test</span></div></div>
+      <div class="comparison-strip"><span><b>Strength</b> enterprise controls and shared evidence</span><span><b>Friction</b> another language and another owning team</span><span><b>Extension</b> call maker-owned checks; do not hand over all domain knowledge</span></div>
+      <template class="speaker-notes"><p><strong>2 minutes.</strong> Draw the ownership boundary. The maker team creates or commits the artifact; an enterprise pipeline team owns the YAML, runners, secrets, approvals and release records. This model is excellent when an organization already has strong governance, but the application team can only change behavior by editing YAML or requesting a platform-team change. The extension pattern is to keep the orchestrator while calling a Power Automate flow, Fabric notebook, Python package or targeted test that the feature team understands. The shared pipeline coordinates; domain checks remain near the solution.</p></template>
+    </section>
+    <section class="slide" id="manual-model" data-time="00:06–00:08">
+      <p class="eyebrow">MODEL 2 · MANUAL HANDOFF</p><h2>People become the pipeline.</h2>
+      <div class="architecture light"><div class="actor"><b>Developer</b><span>Exports unmanaged package</span></div><i>→</i><div class="engine warning"><b>Email / chat / ticket</b><span>“Ready to deploy”</span><span>Screenshot as evidence</span></div><i>→</i><div class="actor"><b>Release person</b><span>Imports, configures and checks manually</span></div></div>
+      <div class="risk-rail"><span>Package version can be unclear</span><span>Target setup depends on memory</span><span>Evidence is difficult to reproduce</span></div>
+      <template class="speaker-notes"><p><strong>2 minutes.</strong> This is still the norm in smaller teams. A maker exports; a human transfers the file; someone else imports and then checks a few screens. The weakness is not the people, it is that package identity, target configuration and evidence are reconstructed every release. A useful first step is not necessarily a full orchestration platform: add a traceable artifact, a Power Automate check, a recorded approval and a repeatable target smoke test. That converts handoff knowledge into release evidence without pretending the work is already fully automated.</p></template>
+    </section>
+    <section class="slide dark" id="product-pipeline-model" data-time="00:08–00:10">
+      <p class="eyebrow">MODEL 3 · PRODUCT PIPELINE</p><h2>The platform carries the package.</h2>
+      <div class="architecture"><div class="actor"><b>Source</b><span>Power Platform solution or Fabric workspace items</span></div><i>→</i><div class="engine"><b>Product pipeline</b><span>Stages</span><span>Permissions</span><span>Deployment history</span></div><i>→</i><div class="actor"><b>Target</b><span>Managed solution or stage workspace</span></div></div>
+      <div class="comparison-strip"><span><b>Strength</b> package-aware delivery with less YAML</span><span><b>Gap</b> platform history is not proof of application behavior</span><span><b>Extension</b> add domain checks around the promotion</span></div>
+      <template class="speaker-notes"><p><strong>2 minutes.</strong> Product pipelines understand the artifacts: Power Platform solutions, Fabric workspace items and stage relationships. That is why this is the lowest-friction default for many teams. They do not automatically prove that connections work, the target data is usable, or a business path succeeds. This is where the solution-aware extension matters: use a Power Automate flow for Power Platform checks and a deployment plan, Python or notebook actions for Fabric checks. Keep the pipeline; improve the evidence.</p></template>
+    </section>
+    <section class="slide" id="boundaries" data-time="00:10–00:12">
+      <p class="eyebrow">POWER PLATFORM · FOUNDATION</p><h2>Environment is the boundary.<br>Solution is the unit.</h2>
+      <div class="solution-stack"><div class="solution-shell"><b>SOLUTION</b><span>Publisher + unique name + version</span><div><span>Apps</span><span>Flows</span><span>Tables</span><span>Variables</span><span>Connection references</span></div></div><i>→</i><div class="target-shell"><b>MANAGED TARGET LAYER</b><span>Importable package without direct target customization</span></div></div>
+      <div class="managed-boundary"><div><b>CONFIGURE PER ENVIRONMENT</b><span>Connection references bind to target connections. Environment-variable values, deployment settings and target identities belong to the target environment.</span></div><div><b>LOCKED BY THE MANAGED PACKAGE</b><span>Solution components follow managed properties. Critical components can be set to non-customizable and must be changed by an update from the original publisher.</span></div></div>
+      <p class="caption">A solution packages related customizations and dependencies—not records, licensing, every permission or every connection.</p>
+      <p class="source"><a href="https://learn.microsoft.com/power-platform/alm/use-managed-properties">Microsoft Learn · managed properties</a> · <a href="https://learn.microsoft.com/power-apps/maker/data-platform/environmentvariables">environment-variable values</a></p>
+      <template class="speaker-notes"><p><strong>2 minutes.</strong> Define the term, then explain the managed-layer seam. A solution is a Dataverse package that groups related customizations, their dependencies, a publisher, a version and a unique name. Microsoft deliberately exposes target configuration through connection references and environment-variable values: the production connection can be owned by a person with no development privilege, and development may use a different identity. Those values live outside the component definition and deployment settings can pre-populate them. By contrast, a managed component's “Can be customized” properties control whether another layer may modify it in the target. Locking it down is a publisher decision, not licensing or digital rights management. A solution does not move business records, grant every permission, create a premium license or magically create every connection; check the actual dependencies and tenant.</p></template>
+    </section>
+    <section class="slide" id="git" data-time="00:12–00:15">
+      <p class="eyebrow">WHY GIT CHANGES THE WAY WE BUILD</p><h2>More than one maker can work on the same release.</h2>
+      <div class="before-after">
+        <div><span>BEFORE · SHARED OBJECTS</span><div class="collision-diagram"><article><b>Maker A</b><small>edits sales model</small></article><article><b>Maker B</b><small>edits the same sales model</small></article><i>↓</i><article class="collision"><b>Shared environment</b><small>last save wins / work serializes</small></article></div></div>
+        <div><span>WITH · VERSIONED DEFINITIONS</span><div class="branch-diagram"><article><b>Branch A</b><small>model change</small></article><article><b>Branch B</b><small>flow change</small></article><i>↓</i><article class="merge"><b>Reviewed merge</b><small>conflicts exposed before release</small></article></div></div>
+      </div>
+      <p class="source"><a href="https://learn.microsoft.com/en-us/power-platform/alm/git-integration/connecting-to-github">Microsoft Learn · GitHub integration (preview)</a></p>
+      <template class="speaker-notes"><p><strong>3 minutes.</strong> Make the operational problem concrete: a model-driven app, complex flow or Fabric semantic model is a large shared object. In a single environment, makers can overwrite one another; with separate environments, Power Platform solution layers and Fabric references can become difficult to merge and can leave several solutions or workspaces to deploy. Git exposes versioned definitions and supports branch isolation, review and deliberate reconciliation. It does not magically make every concurrent edit mergeable, and Power Platform Git integration remains preview; verify availability and managed-environment requirements. The point is safe parallel work and a reviewable release, not inspection alone.</p></template>
+    </section>
+    <section class="slide" id="review" data-time="00:15–00:18">
+      <p class="eyebrow">AGILE WORK MEETS ALM</p><h2>The backlog item becomes the release trail.</h2>
+      <div class="story-trace">
+        <article class="story-card"><span>GITHUB ISSUE / ADO STORY #1842</span><b>Add release-readiness evidence</b><small>Acceptance: approver sees schema, version and check result.</small></article>
+        <div class="trace-line"><span>branch</span><i>→</i><span>generated change</span><i>→</i><span>review</span><i>→</i><span>approval</span><i>→</i><span>target evidence</span></div>
+        <article class="release-card"><span>RETURNED TO THE WORK ITEM</span><b>Commit · reviewer · deployment · result</b><small>The release history explains what changed and why.</small></article>
+      </div>
+      <p class="takeaway">CI/CD is the delivery portion of the Scrum flow—not a separate ceremony.</p>
+      <template class="speaker-notes"><p><strong>3 minutes.</strong> Connect the governance story to ordinary Agile work. A backlog item names the desired outcome; a branch isolates the work; a pull request is the review checkpoint; deployment produces target evidence; and the result returns to the issue, story or release record. This is why generated YAML matters: not because every maker must author YAML, but because the branch exposes what the platform changed and automated checks can compare it with the intent. Avoid turning the slide into a generic Agile lecture. The practical point is traceability from requirement to deployed version.</p></template>
+    </section>
+    <section class="slide dark" id="demo-source" data-time="00:18–00:24">
+      <p class="eyebrow">LIVE DEMO · PART 1</p><h2>From maker change<br>to real Git history.</h2>
+      <div class="steps"><div><b>01</b><span>Open the demo solution in Blake Dev.</span></div><div><b>02</b><span>Inspect source control and the demo branch.</span></div><div><b>03</b><span>Open the actual YAML and commit history.</span></div></div>
+      <p class="caption">Real source: <code>3764181</code> · a release-check table and environment variable.</p>
+      <template class="speaker-notes"><p><strong>6 minutes.</strong> Open the run sheet. In Blake Dev, open Prague CI CD Demo, then source control. Show real commit 3764181 on branch prague-cicd-demo and inspect the release-check table YAML in GitHub. It was generated by Dataverse, not a fabricated screenshot. A synthetic source record is not deployed with the solution. If the preview UI or login fails, show the actual GitHub commit and say the live maker connection is unavailable, rather than pretending a new commit occurred.</p></template>
+    </section>
+    <section class="slide" id="pipeline" data-time="00:24–00:27">
+      <p class="eyebrow">WHAT “NATIVE PIPELINE” MEANS</p><h2>Power Platform handles the package.<br>We add the evidence.</h2>
+      <div class="flow-diagram"><div><b>HOST</b><span>Pipeline, stage access<br>and deployment history</span></div><div><b>DEV</b><span>Choose the solution<br>and version to promote</span></div><div><b>TARGET</b><span>Managed import plus<br>configured target values</span></div></div>
+      <p class="caption">Pipeline ownership, stage access and delegated identity are distinct decisions.</p>
+      <template class="speaker-notes"><p><strong>3 minutes.</strong> Define native before using the word: here, native means the pipeline service is supplied by Power Platform and handles solution packaging, stage definitions, managed import and history. The pipeline host owns the definition; Blake Dev supplies the solution; Prague CICD Demo Test is the target. Permissions, delegated identity and target connections remain separate configuration. The extension opportunity is to add a Power Automate approval or check flow around the stage rather than replacing the pipeline with YAML.</p></template>
+    </section>
+    <section class="slide" id="demo-deploy" data-time="00:27–00:33">
+      <p class="eyebrow">LIVE DEMO · PART 2</p><h2>Prove the target, not the animation.</h2>
+      <div class="version-flow"><div><span>BEFORE</span><strong>Source 1.0.0.3</strong><small>Blake Dev has the newer schema change.</small></div><i>→</i><div class="target-baseline"><span>TARGET BEFORE</span><strong>Managed 1.0.0.2</strong><small>The sandbox has the last approved release.</small></div><i>→</i><div><span>AFTER A SUCCESSFUL RUN</span><strong>Managed 1.0.0.3</strong><small>Only claim this if the target confirms it.</small></div></div>
+      <p class="takeaway">The different numbers are the point: the pipeline closes the source-to-target gap.</p>
+      <template class="speaker-notes"><p><strong>6 minutes.</strong> Read the version labels from left to right. The source is intentionally ahead: 1.0.0.3 exists in Blake Dev and contains the newer release-check schema. The target is intentionally behind at managed 1.0.0.2, which is the last approved deployment. Start the dedicated pipeline only after confirming its stage and approval identity. If the run succeeds, the final box becomes true and the target must show managed 1.0.0.3. Inspect the table fields and environment variable, and state exactly which evidence was observed. If anything fails, stop at the verified 1.0.0.2 baseline; do not present the final box as completed.</p></template>
+    </section>
+    <section class="slide" id="config" data-time="00:33–00:36">
+      <p class="eyebrow">TARGET-SPECIFIC CHECKS</p><h2>Configuration is where a release becomes real.</h2>
+      <div class="cards three"><article><h3>Can it connect?</h3><p>Bind an approved connection and fail if the reference is missing.</p></article><article><h3>Did the value land?</h3><p>Read the target environment variable and compare it to the expected release value.</p></article><article><h3>Is the change usable?</h3><p>Verify the target schema, identity and a small authorized smoke path.</p></article></div>
+      <p class="takeaway">A Power Automate flow can perform these checks in the same language as the solution.</p>
+      <template class="speaker-notes"><p><strong>3 minutes.</strong> Replace an abstract configuration list with concrete questions. The live-demo plan is to prove a Power Automate pre-deployment check can read the selected pipeline name, solution version and stage, reject a missing value, and return structured evidence to the stage. After deployment, a second check verifies the target environment variable and release-check columns. Those checks are still to be built and verified; do not imply this slide represents a completed live run. Keep runtime identity and connection permissions separate from the identity performing the deployment, and keep secrets out of source.</p></template>
+    </section>
+    <section class="slide" id="gates" data-time="00:36–00:39">
+      <p class="eyebrow">EXTEND WITHOUT REWRITING THE PIPELINE</p><h2>Put checks in a language makers can own.</h2>
+      <p class="demo-tag">LIVE DEMO GAP · BUILD AND VERIFY THE POWER AUTOMATE EXTENSION</p>
+      <div class="language-stack"><div><b>POWER AUTOMATE</b><span>Approvals, variable checks, connection checks and evidence capture inside the Power Platform solution.</span></div><div><b>FABRIC PYTHON</b><span>Rules, validation and deployment checks alongside notebooks and data engineering work.</span></div><div><b>TARGETED EXTERNAL CHECKS</b><span>Secret scanning, SonarQube or GitHub Copilot code review only where they add specialized evidence.</span></div></div>
+      <p class="caption">Keep YAML for systems that need it—not as a mandatory translation layer for every maker.</p>
+      <template class="speaker-notes"><p><strong>3 minutes.</strong> This is the extension thesis, and it is explicitly a demo requirement. The existing Power Platform pipeline is already real, but a native approval alone is only a feature walkthrough. Before conference rehearsal, create and verify a solution-owned Power Automate extension: a pre-deployment trigger checks the intended pipeline and version, a post-deployment check reads target configuration, and the result is stored as release evidence. Show the flow designer and one successful/rejected run. In Fabric, use Python or a deployment plan action rather than claiming a YAML pipeline is required. The old PipelineValidationFlows solution is evidence of the pattern, not something to import wholesale.</p></template>
+    </section>
+    <section class="slide" id="tests" data-time="00:39–00:42">
+      <p class="eyebrow">RELEASE EVIDENCE</p><h2>Match the check to the failure and the control that prevents it.</h2>
+      <div class="failure-matrix">
+        <div><b>FAILURE</b><b>WHERE IT APPLIES</b><b>WHAT CATCHES IT</b><b>STILL NEEDS VERIFICATION</b></div>
+        <div><strong>Wrong package</strong><span>Any release process</span><span>Git commit/tag + solution version + deployment history</span><span>Expected source matches target</span></div>
+        <div><strong>DEV connection in PROD</strong><span>Manual, product or orchestrated deployment</span><span>Connection-reference and environment-variable checks</span><span>Runtime identity can use the target connection</span></div>
+        <div><strong>Critical path broken</strong><span>After a successful import or promotion</span><span>Authorized smoke test; Playwright for a web flow</span><span>Actual user behavior—not import history</span></div>
+        <div><strong>Recovery impossible</strong><span>Definitions, data or both have changed</span><span>Known-good artifact, tags, backup and rehearsed procedure</span><span>Schema and data can return to a compatible state</span></div>
+      </div>
+      <template class="speaker-notes"><p><strong>3 minutes.</strong> This is not one blanket “test everything” rule. First name the failure and identify where the existing release control stops. Git and version history help establish that the expected package was selected, but they do not prove target connections. A successful pipeline proves promotion occurred, but it does not prove a user path. A failed import differs from a behavior failure. Recovery requires its own rehearsal because code can be restored from Git while data may not be. The demo should show only package and target-configuration checks; application behavior and recovery are explicit boundaries unless they are separately verified.</p></template>
+    </section>
+    <section class="slide dark" id="fabric" data-time="00:42–00:44">
+      <p class="eyebrow">MICROSOFT FABRIC</p><h2>Artifacts move through workspaces.</h2>
+      <div class="fabric-system"><article><b>GIT</b><span>Version workspace item definitions.</span></article><article><b>DEPLOYMENT PIPELINE</b><span>Select source, target and items.</span></article><article><b>DEPLOYMENT PLAN</b><span>Add explicit order and actions.</span></article><article><b>TARGET WORKSPACE</b><span>Rebind, run, verify and retain evidence.</span></article></div>
+      <p class="caption">These are separate jobs: source control, promotion, orchestration and verification.</p>
+      <template class="speaker-notes"><p><strong>2 minutes.</strong> Establish the Fabric mental model before discussing any feature. Git versions item definitions. A deployment pipeline selects the source and target workspaces and promotes supported items. A deployment plan is optional orchestration attached to the operation: explicit order and pre/post actions. The target still requires correct identities, connections, bindings and verification. The components cooperate, but they are not interchangeable and a deployment plan does not replace a pipeline or provision target configuration.</p></template>
+    </section>
+    <section class="slide" id="fabric-promotion" data-time="00:44–00:46">
+      <p class="eyebrow">FABRIC · PROMOTION</p><h2>Promote definitions.<br>Check the references.</h2>
+      <div class="flow-diagram"><div><b>DEV WORKSPACE</b><span>Notebook, pipeline, lakehouse and model definitions</span></div><div><b>TEST WORKSPACE</b><span>Promote supported items and bind target resources</span></div><div><b>PROD WORKSPACE</b><span>Approved artifacts, identities and observed behavior</span></div></div>
+      <p class="source"><a href="https://learn.microsoft.com/en-us/fabric/cicd/deployment-pipelines/intro-to-deployment-pipelines">Microsoft Learn · Fabric deployment pipelines</a></p>
+      <template class="speaker-notes"><p><strong>2 minutes.</strong> Walk through the item graph, not just stage names. A notebook may depend on a lakehouse; a data pipeline may depend on connection IDs; a report may depend on a semantic model. An item definition is not copied production data and support varies by item type. Promotion supplies definitions and can bind according to rules, but the target still needs credentials, connections, permissions and a check against real dependency references.</p></template>
+    </section>
+    <section class="slide" id="deployment-plan" data-time="00:46–00:49">
+      <p class="eyebrow">FABRIC · DEPLOYMENT PLAN PREVIEW</p><h2>The plan tells the pipeline what happens around each item.</h2>
+      <div class="plan-diagram"><div><b>SELECTED ITEMS</b><span>Warehouse · notebook · model</span></div><i>+</i><div><b>FABRIC LINEAGE</b><span>Dependencies the platform detects</span></div><i>+</i><div><b>DEPLOYMENT PLAN</b><span>Explicit groups, order and pre/post actions</span></div><i>=</i><div class="plan-result"><b>ORDERED DEPLOYMENT</b><span>Prepare → deploy → run checks → verify</span></div></div>
+      <p class="caption">Attach a plan to Git, a deployment pipeline or a supported REST operation. It is optional and does not replace that operation.</p>
+      <p class="source"><a href="https://learn.microsoft.com/fabric/cicd/deployment-plan/deployment-plan-overview">Microsoft Learn · Fabric deployment plans (preview)</a></p>
+      <template class="speaker-notes"><p><strong>3 minutes.</strong> Use the four-part equation. The deployment tool still decides source, target and selected items. Fabric lineage contributes known dependencies. The deployment plan adds groups, explicit order and actions that run before or after an item's deployment. For example, deploy a warehouse, run a notebook to initialize or validate it, then deploy a semantic model and refresh it. A plan does not deploy workspace identities, gateways, connections or Spark settings. It is a preview feature; verify tenant availability before the talk and show the actual current UI.</p></template>
+    </section>
+    <section class="slide dark" id="fabric-git" data-time="00:49–00:51">
+      <p class="eyebrow">FABRIC · PYTHON CI/CD PACKAGE</p><h2><code>fabric-cicd</code> turns item definitions into a repeatable deployment.</h2>
+      <div class="python-deploy">
+        <article><b>1 · CONFIGURE</b><span><code>deploy.yml</code> maps test/prod targets and values.</span></article>
+        <article><b>2 · AUTHENTICATE</b><span>Python creates a Microsoft Entra credential for the deployment.</span></article>
+        <article><b>3 · DEPLOY</b><span><code>deploy_with_config()</code> or <code>publish_all_items()</code> publishes the selected Fabric item definitions.</span></article>
+        <article><b>4 · CONTROL CLEANUP</b><span>Use orphan removal only when the branch is the complete desired state; exclusions protect selective deployments.</span></article>
+      </div>
+      <p class="caption">Run the same Python package from GitHub Actions, Azure Pipelines, a self-hosted runner, a scheduled orchestrator, or another Python-capable Fabric workflow with appropriate credentials.</p>
+      <p class="source"><a href="https://learn.microsoft.com/fabric/fundamentals/understand-best-practices-fabric-cicd#how-can-you-automate-fabric-ci-cd">Microsoft Learn · fabric-cicd</a></p>
+      <template class="speaker-notes"><p><strong>2 minutes.</strong> This is a separate and more code-first Fabric capability. `fabric-cicd` is an open-source Python package over Fabric REST APIs; it loads item definitions and environment configuration, authenticates, publishes selected items and can remove source-deleted items. It can run in GitHub Actions, Azure Pipelines, a self-hosted job or another Python host—including a Fabric-oriented orchestrator—when that host has a suitable noninteractive identity and permissions. Do not treat every notebook as a secure deployment runner by default. Selective deployment is dangerous with orphan cleanup because target items outside the branch can be deleted unless the scope and exclusions are deliberate. A deployment plan remains a different feature: it adds order and actions around a supported deployment operation.</p></template>
+    </section>
+    <section class="slide" id="fabric-demo" data-time="00:51–00:54">
+      <p class="eyebrow">LIVE DEMO · FABRIC</p><h2>Prove the order—not just that deployment finished.</h2>
+      <p class="demo-tag">LIVE DEMO GAP · BUILD AND VERIFY THE FABRIC PATH</p>
+      <div class="fabric-demo-flow"><article><b>1 · SELECT</b><span>Warehouse item + dependency notebook + semantic model</span></article><article><b>2 · PLAN</b><span>Initialize before warehouse; validate after deployment; refresh model last</span></article><article><b>3 · DEPLOY</b><span>Attach the plan to the test-stage promotion</span></article><article><b>4 · VERIFY</b><span>Show action history, target bindings and the validation result</span></article></div>
+      <p class="takeaway">If the deployment-plan preview is unavailable, show the saved plan and an explicitly labeled recording—never simulate a run.</p>
+      <template class="speaker-notes"><p><strong>3 minutes.</strong> This is the live-demo build plan, not a claim that the environment exists yet. Before rehearsal: create dedicated DEV and TEST workspaces, add a small warehouse or lakehouse dependency set, create a deployment-plan item with one pre-action and one post-action, connect the pipeline and record a successful target check. The plan should show why order matters. If preview availability, capacity or permissions block it, use a verified recording and the saved serialized plan as the fallback, and say plainly that the live path was unavailable.</p></template>
+    </section>
+    <section class="slide" id="recovery-definitions" data-time="00:54–00:55">
+      <p class="eyebrow">RECOVERY · DEFINITIONS AND RELEASE EVIDENCE</p><h2>Git and retained artifacts answer: “what do we deploy again?”</h2>
+      <div class="recovery-options"><article><b>GIT REVERT</b><span>Create a new commit that reverses a bad commit, review it and promote forward to the old known-good definition.</span></article><article><b>TAG + RETAINED ARTIFACT</b><span>Tag the release commit and keep the exact managed solution or Fabric definitions used by the successful run.</span></article><article><b>RE-RUN / BACKWARD DEPLOY</b><span>Re-run a known-good pipeline run where the runner actually supports it, or select an older version; confirm compatibility before import.</span></article><article><b>WORKSPACE REBUILD</b><span>Reconnect a new Fabric workspace to Git or use bulk export/import definitions for backup and restore; re-create bindings and dependencies.</span></article></div>
+      <p class="caption">These recover definitions. They do not automatically restore rows, files, connections, identities or other external state.</p>
+      <template class="speaker-notes"><p><strong>1 minute.</strong> Start with release identity: commit SHA, tag, solution version and retained artifact. `git revert` is usually safer than rewriting shared history because it records the recovery decision in a new commit. A retained artifact or prior successful run can produce a backward deploy when the platform and dependencies support it. In Fabric, Git can reconstruct supported item definitions in a new workspace, and bulk export/import can persist definitions outside Git for backup. Rebinding connections, identities and workspace configuration is still deliberate work.</p></template>
+    </section>
+    <section class="slide dark" id="recovery-data" data-time="00:55–00:56">
+      <p class="eyebrow">RECOVERY · DATA AND SCHEMA</p><h2>Restore the state—not just the source files.</h2>
+      <div class="data-recovery"><article><b>FABRIC WAREHOUSE SNAPSHOTS</b><span>Use a warehouse snapshot as the recoverable read-only point-in-time representation supported by the warehouse feature. Check retention and restore behavior for the tenant.</span></article><article><b>LAKEHOUSE / TABLES</b><span>Use the applicable table, storage, retention or backup mechanism. Do not describe warehouse snapshots as a universal lakehouse rollback.</span></article><article><b>POWER PLATFORM DATA + SCHEMA</b><span>Redeploy a backward-compatible managed package; restore data through an approved backup/recovery process. Deleting fields or changing types may make a simple backward deployment unsafe.</span></article></div>
+      <p class="takeaway">Definition recovery and data recovery are separate rehearsals.</p>
+      <template class="speaker-notes"><p><strong>1 minute.</strong> Correct the common overstatement. Fabric warehouse snapshots are a documented warehouse feature; they are not a generic lakehouse deployment snapshot and do not automatically restore every related item. A lakehouse, tables and external files need their own supported retention or backup design. Power Platform managed solution rollback must account for data, schema dependencies and deleted components. The recovery runbook must state what will be restored, what is irreversible and how the team will verify compatibility.</p></template>
+    </section>
+    <section class="slide" id="roadmap" data-time="00:56–00:58">
+      <p class="eyebrow">TAKE IT HOME · 1</p><h2>Choose the release mechanism.<br>Then add one useful check.</h2>
+      <div class="choice-matrix"><article><b>Manual today</b><span>Version the package and record one approval.</span></article><article><b>Product pipeline today</b><span>Add target configuration and schema checks.</span></article><article><b>Enterprise pipeline today</b><span>Call maker-owned flow, notebook or Python checks.</span></article></div>
+      <template class="speaker-notes"><p><strong>2 minutes.</strong> Match the next step to the current model rather than prescribing a new platform. Manual teams add identity and evidence. Product-pipeline teams add a solution-aware or workspace-aware check. Enterprise-pipeline teams keep their orchestrator but delegate domain validation to code or flows the application team can read. One small repeatable check is more valuable than a platform rewrite.</p></template>
+    </section>
+    <section class="slide dark" id="takeaway-owner" data-time="00:58–00:59">
+      <p class="eyebrow">TAKE IT HOME · 2</p><h2>Own the evidence closest to the change.</h2>
+      <div class="ownership-line"><article><b>MAKERS</b><span>Power Automate checks and work-item context</span></article><article><b>DATA TEAMS</b><span>Fabric Python, notebooks and deployment-plan actions</span></article><article><b>PLATFORM TEAMS</b><span>Identity, policy, runners and shared controls</span></article></div>
+      <template class="speaker-notes"><p><strong>1 minute.</strong> End the teaching sequence with ownership. Makers understand the solution and can maintain Power Automate checks. Data teams understand Fabric dependencies and can own Python validation. Platform teams own identities, policy, runners, secrets and the shared release contract. AI, static analysis and specialist scanning can assist each group, but the result still requires review and observed execution evidence.</p></template>
+    </section>
+    <section class="slide cover close-slide" id="close" data-time="00:59–01:00">
+      <div><p class="eyebrow">THANK YOU · QUESTIONS WELCOME</p><h2>Low-code deserves<br><em>high-confidence</em> releases.</h2><p class="lead">Blake Beckemeyer · Solutions Architect</p><p class="speaker-role-close">Applied Information Sciences · blakebeckemeyer.com</p></div>
+      <figure class="feedback-qr"><img src="assets/sessionize-feedback.png" alt="Sessionize QR code to rate Blake Beckemeyer's Low-Code CI/CD presentation"><figcaption>Scan to rate this session on Sessionize.</figcaption></figure>
+      <template class="speaker-notes"><p><strong>1 minute.</strong> Leave this slide visible for questions. Restate the central takeaway: keep the release engine, put useful checks in a language the owning team understands, and preserve evidence from source to target. Then ask attendees to scan the Sessionize code for feedback. Mention that the website QR from the introduction is also the easiest place to contact you for consulting or a technical follow-up. Use the live-demo boundary statement already established; do not introduce new claims at the close.</p></template>
+    </section>
+  </main>
+  <nav class="controls" aria-label="Presentation controls">
+    <button id="previous" type="button">← Previous</button><span id="position" aria-live="polite"></span><span id="time"></span><button id="next" type="button">Next →</button><button id="presenter" type="button">Presenter</button><button id="fullscreen" type="button">Full screen</button><a href="attendee-guide.html">Run sheet</a>
+  </nav>
+  <p id="notice" role="status" hidden></p>
+</body>
+</html>
