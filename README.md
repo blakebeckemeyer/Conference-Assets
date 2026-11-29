@@ -7,6 +7,9 @@ The Launch Review app is in [Launch Review](Launch%20Review/README.md).
   an evolving product-launch use case and offline HTML deck spanning M365
   declarative agents, Microsoft 365 Copilot Cowork, Copilot Studio and Foundry.
   Initial local foundation; platform integrations are not yet deployed.
+- [Prague 2026: Low-code CI/CD](Prague-November-2026/README.md):
+  a 60-minute audience deck, private presenter console and live-demo run sheet
+  for native Power Platform Git and pipeline delivery, with a Fabric comparison.
 
 ## Detroit Dataverse MCP
 
