@@ -1,0 +1,6 @@
+mcs.metadata:
+  componentName: review-release
+  description: Validates supplied Prague CI/CD release evidence and returns a read-only pass or block verdict for Power Automate or Copilot Studio action invocation.
+  schemaName: catmgr_PragueCICDReleaseReviewer.skill.review-release
+kind: InlineAgentSkill
+skillFolderName: review-release
