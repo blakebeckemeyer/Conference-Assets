@@ -1,0 +1,12 @@
+mcs.metadata:
+  componentName: Conversational boosting
+  description: Create generative answers from knowledge sources.
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnUnknownIntent
+  id: main
+  priority: -1
+  actions:
+    - kind: SendActivity
+      id: sendActivity_P9s2Vn
+      activity: '{"decision":"block","severity":"critical","reason":"Invocation did not match the required release-review JSON contract.","checks":[{"name":"evidenceCompleteness","result":"fail","detail":"Required release-review evidence was not available."},{"name":"evidenceFormat","result":"fail","detail":"Invocation was not a valid release-review JSON object."},{"name":"secretSafety","result":"fail","detail":"Safety could not be established for the unrecognized invocation."},{"name":"changeRisk","result":"fail","detail":"Release risk could not be reviewed."},{"name":"connectionReferences","result":"fail","detail":"Connection-reference evidence could not be reviewed."},{"name":"environmentVariables","result":"fail","detail":"Environment-variable evidence could not be reviewed."},{"name":"versionConsistency","result":"fail","detail":"Version consistency could not be reviewed."}],"evidenceUrl":""}'
