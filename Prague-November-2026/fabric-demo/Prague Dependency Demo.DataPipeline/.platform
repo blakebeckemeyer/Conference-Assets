@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataPipeline",
+    "displayName": "Prague Dependency Demo",
+    "description": "Synthetic no-data pipeline that validates an upstream generated value before a downstream step."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "6bcbaf73-ef62-49a8-9ce0-1d4b8e0fc711"
+  }
+}
