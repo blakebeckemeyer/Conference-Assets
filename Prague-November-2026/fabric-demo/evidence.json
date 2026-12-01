@@ -1,0 +1,119 @@
+{
+  "tenantId": "35d6f5b2-4e89-4eee-9240-aea3d5c8ab7c",
+  "account": "beckemeyer@sportsguy4xgmail.onmicrosoft.com",
+  "verifiedAtUtc": "2026-12-01T08:06:50.409099+00:00",
+  "billingSubscription": {
+    "id": "2ac72e1f-9c2b-4e7d-8d86-dd58092270a0",
+    "name": "Prague Fabric CI/CD Demo",
+    "state": "Enabled"
+  },
+  "trial": {
+    "capacityId": "74c6cc7e-eda1-41d8-bcdd-1a8f02d795ca",
+    "capacityName": "Trial-20261130T141305Z-kmDR2kVeiE6-uXS1DRGaSg",
+    "region": "Central US",
+    "daysRemainingObserved": 59,
+    "azureCapacityCreated": false
+  },
+  "workspaces": {
+    "dev": {
+      "id": "5636e08d-7543-4c45-9366-ffdd5dee0fb2",
+      "url": "https://app.fabric.microsoft.com/groups/5636e08d-7543-4c45-9366-ffdd5dee0fb2/list?experience=fabric-developer",
+      "pipelineId": "919aced1-0aa9-4009-aba2-45dd9bd227ec",
+      "pipelineUrl": "https://app.fabric.microsoft.com/groups/5636e08d-7543-4c45-9366-ffdd5dee0fb2/pipelines/919aced1-0aa9-4009-aba2-45dd9bd227ec?experience=fabric-developer",
+      "deploymentPlanId": "645e1b68-2bb1-40e4-8ff6-5c2a8e7b1cf6",
+      "runId": "53a232a7-fde1-49f6-adad-5e013cf42f06",
+      "runStatus": "Completed",
+      "runStartedUtc": "2026-11-30T18:01:49.8033333",
+      "runEndedUtc": "2026-11-30T18:02:01.81"
+    },
+    "test": {
+      "id": "f5337ef0-3bbe-4ae2-a293-49028c04068a",
+      "url": "https://app.fabric.microsoft.com/groups/f5337ef0-3bbe-4ae2-a293-49028c04068a/list?experience=fabric-developer",
+      "pipelineId": "3b2840f9-480b-49a3-ae34-39221dfaf7c8",
+      "pipelineUrl": "https://app.fabric.microsoft.com/groups/f5337ef0-3bbe-4ae2-a293-49028c04068a/pipelines/3b2840f9-480b-49a3-ae34-39221dfaf7c8?experience=fabric-developer",
+      "deploymentPlanId": "4ad4e99e-14f5-476a-96e9-1a0047ec7116",
+      "runId": "fbfc5245-9eea-4022-93cb-c0f1c167d288",
+      "runStatus": "Completed",
+      "runStartedUtc": "2026-11-30T18:01:13.7133333",
+      "runEndedUtc": "2026-11-30T18:01:25.5066667"
+    }
+  },
+  "variants": {
+    "directRestBaseline": {
+      "status": "Verified",
+      "script": "Prague-November-2026/fabric-demo/Deploy-PragueFabricDemo.ps1",
+      "mechanism": "Fabric core create/update-definition REST APIs",
+      "definitionRoot": "Prague-November-2026/fabric-demo/Prague Dependency Demo.DataPipeline"
+    },
+    "deploymentPipelineWithPlan": {
+      "status": "Succeeded",
+      "pipelineId": "0dfc69fe-030b-4e6b-bf8f-4057799ed4c2",
+      "pipelineDisplayName": "Prague Fabric DEV to TEST",
+      "pipelineApiUrl": "https://api.fabric.microsoft.com/v1/deploymentPipelines/0dfc69fe-030b-4e6b-bf8f-4057799ed4c2",
+      "sourceStage": {
+        "id": "8ead1e32-5e26-48a2-8a5e-47c9324f2610",
+        "name": "Development",
+        "workspaceId": "5636e08d-7543-4c45-9366-ffdd5dee0fb2"
+      },
+      "targetStage": {
+        "id": "71faf0f9-1c69-459d-aceb-c6eb83561a74",
+        "name": "Test",
+        "workspaceId": "f5337ef0-3bbe-4ae2-a293-49028c04068a"
+      },
+      "deploymentPlan": {
+        "id": "645e1b68-2bb1-40e4-8ff6-5c2a8e7b1cf6",
+        "displayName": "Prague DEV to TEST Plan",
+        "sourceWorkspaceId": "5636e08d-7543-4c45-9366-ffdd5dee0fb2",
+        "targetItemId": "4ad4e99e-14f5-476a-96e9-1a0047ec7116",
+        "shape": "one deployment group, no actions",
+        "definitionApiUrl": "https://api.fabric.microsoft.com/v1/workspaces/5636e08d-7543-4c45-9366-ffdd5dee0fb2/items/645e1b68-2bb1-40e4-8ff6-5c2a8e7b1cf6/getDefinition",
+        "purpose": "Orders the existing deployment operation; it does not replace it."
+      },
+      "operationId": "358d5a90-3d31-482f-8e68-2b720df8d27a",
+      "operationUrl": "https://api.fabric.microsoft.com/v1/operations/358d5a90-3d31-482f-8e68-2b720df8d27a",
+      "pipelineOperationId": "a1817358-7549-48f5-a3c0-7ea7c89b6445",
+      "pipelineOperationUrl": "https://api.fabric.microsoft.com/v1/deploymentPipelines/0dfc69fe-030b-4e6b-bf8f-4057799ed4c2/operations/a1817358-7549-48f5-a3c0-7ea7c89b6445",
+      "startedUtc": "2026-12-01T08:02:25.83",
+      "endedUtc": "2026-12-01T08:02:30.75",
+      "executionPlanSteps": [
+        {
+          "index": 0,
+          "type": "DeploymentPlan",
+          "sourceItemId": "645e1b68-2bb1-40e4-8ff6-5c2a8e7b1cf6",
+          "targetItemId": "4ad4e99e-14f5-476a-96e9-1a0047ec7116",
+          "status": "Succeeded"
+        },
+        {
+          "index": 1,
+          "type": "DataPipeline",
+          "sourceItemId": "919aced1-0aa9-4009-aba2-45dd9bd227ec",
+          "targetItemId": "3b2840f9-480b-49a3-ae34-39221dfaf7c8",
+          "status": "Succeeded"
+        }
+      ]
+    },
+    "fabricCicd": {
+      "status": "Succeeded",
+      "package": "fabric-cicd",
+      "packageVersion": "1.4.0",
+      "config": "Prague-November-2026/fabric-demo/fabric-cicd/deploy.yml",
+      "automation": "Prague-November-2026/fabric-demo/fabric-cicd/deploy.py",
+      "targetWorkspaceId": "f5337ef0-3bbe-4ae2-a293-49028c04068a",
+      "targetItemId": "3b2840f9-480b-49a3-ae34-39221dfaf7c8",
+      "targetItemUrl": "https://app.fabric.microsoft.com/groups/f5337ef0-3bbe-4ae2-a293-49028c04068a/pipelines/3b2840f9-480b-49a3-ae34-39221dfaf7c8?experience=fabric-developer",
+      "completedAtUtc": "2026-12-01T08:06:50.409099+00:00",
+      "orphanCleanup": "disabled",
+      "authentication": "AzureCliCredential; no secrets stored"
+    }
+  },
+  "safety": {
+    "paidCapacityCreated": false,
+    "workspacesDeleted": false,
+    "unrelatedItemsDeleted": false,
+    "spark": false,
+    "notebooks": false,
+    "externalData": false,
+    "secrets": false,
+    "workspaceGitConnected": false
+  }
+}
