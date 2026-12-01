@@ -33,19 +33,36 @@ The invalid token default proves why the downstream step must run after the
 upstream generator. Do not remove the `dependsOn` edge or replace the empty
 default merely to make the pipeline visually simpler.
 
-## Deployment mechanisms
+## Three distinct deployment mechanisms
 
-- **Fabric deployment plans** orchestrate existing Fabric deployment-pipeline
-  operations. They do not replace those operations and are intentionally not
-  claimed as used here.
-- **The `fabric-cicd` Python package** deploys REST-supported Fabric items from
-  Git-backed definitions. It is a separate automation option, not a deployment
-  plan feature.
-- This repo does not claim an active Fabric deployment plan or workspace Git
-  connection. Its verified definition is versioned in this folder and
-  `Deploy-PragueFabricDemo.ps1` promotes it with the supported Fabric REST
-  create/update-definition API. That script can optionally run the pipeline and
-  records the resulting job ID/status.
+### Baseline: direct Fabric REST
+
+`Deploy-PragueFabricDemo.ps1` is the original baseline. It uses the supported
+Fabric create/update-definition REST APIs, preserves the existing target item,
+optionally runs it, and reports the resulting job status.
+
+### Variant A: deployment pipeline + deployment plan
+
+Pipeline `0dfc69fe-030b-4e6b-bf8f-4057799ed4c2` has Development and Test stages
+assigned to the verified DEV and TEST workspaces. Deployment plan
+`645e1b68-2bb1-40e4-8ff6-5c2a8e7b1cf6` has the smallest meaningful supported
+shape: one deployment group for the Data Pipeline and no actions.
+
+The successful operation `a1817358-7549-48f5-a3c0-7ea7c89b6445` deployed the
+Data Pipeline and the plan DEV to TEST on 2026-12-01. Its execution plan shows
+both steps succeeded. A deployment plan **orchestrates and orders an existing
+deployment operation**; it does not replace the deployment pipeline or selected
+items.
+
+### Variant B: `fabric-cicd`
+
+`fabric-cicd/deploy.yml` and `fabric-cicd/deploy.py` configure the official
+`fabric-cicd` 1.4.0 Python REST automation package. The package published the
+same checked-in Data Pipeline into TEST and retained target item
+`3b2840f9-480b-49a3-ae34-39221dfaf7c8`. Orphan cleanup is disabled, so unrelated
+items are not deleted. This package does not implement deployment plans.
+
+All three routes are separately recorded in `evidence.json`.
 
 ## Verify
 
@@ -58,8 +75,10 @@ Run from the repository root after selecting the personal-tenant account:
 The verification queries both workspaces, compares the live Data Pipeline
 definition with Git, asserts the `Generate upstream token` dependency and
 `PRAGUE_DEPENDENCY_OUT_OF_ORDER` failure branch, and reports the latest completed
-run. `evidence.json` records the verified IDs and runs used in the conference
-run sheet.
+run. It also validates the deployment-pipeline stage assignments, deployment
+plan, successful pipeline operation, and checked-in `fabric-cicd` configuration.
+`evidence.json` records the verified IDs and runs used in the conference run
+sheet.
 
 ## Safety
 

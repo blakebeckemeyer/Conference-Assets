@@ -14,6 +14,14 @@ $fabricApi = 'https://api.fabric.microsoft.com/v1'
 $displayName = 'Prague Dependency Demo'
 $description = 'Synthetic dependency-order validation for the Prague Fabric CI/CD conference demo.'
 
+$account = az account show --output json | ConvertFrom-Json
+if (
+    $account.tenantId -ne $TenantId -or
+    $account.user.name -ne 'beckemeyer@sportsguy4xgmail.onmicrosoft.com'
+) {
+    throw "Wrong Azure CLI identity. Expected the Prague personal account in tenant $TenantId."
+}
+
 $accessToken = az account get-access-token `
     --tenant $TenantId `
     --resource 'https://api.fabric.microsoft.com' `
@@ -25,6 +33,7 @@ if ([string]::IsNullOrWhiteSpace($accessToken)) {
 
 $headers = @{
     Authorization = "Bearer $accessToken"
+    'x-ms-fabric-skill' = 'deployment-pipelines-authoring-cli'
 }
 
 function ConvertTo-InlineBase64 {

@@ -11,10 +11,12 @@ personal tenant. `Prague Dependency Demo` is versioned under
 `f5337ef0-3bbe-4ae2-a293-49028c04068a`, and has completed real runs in both.
 The dependency edge requires `Generate upstream token` to succeed before the
 downstream token validation; an invalid or out-of-order token takes the explicit
-`PRAGUE_DEPENDENCY_OUT_OF_ORDER` failure path. The active promotion uses the
-Fabric REST API and `Deploy-PragueFabricDemo.ps1`; it does not claim that a
-deployment plan, a workspace Git connection, or the `fabric-cicd` package is in
-use.
+`PRAGUE_DEPENDENCY_OUT_OF_ORDER` failure path. The demo now records three
+separate, real mechanisms: direct Fabric REST, a DEV→TEST deployment pipeline
+orchestrated by a preview deployment plan, and the official `fabric-cicd` Python
+REST automation package. The deployment plan orders the existing pipeline
+operation; it does not replace it. See `fabric-demo/evidence.json` for exact
+pipeline, stage, plan, operation, item, and job IDs.
 
 ## Local checks
 
