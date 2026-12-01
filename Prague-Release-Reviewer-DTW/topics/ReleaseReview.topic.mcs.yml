@@ -1,0 +1,87 @@
+mcs.metadata:
+  componentName: Release Review
+  description: "Description: Deterministic advisory review for the standard Execute Agent and wait harness"
+# Name: Release Review
+# Description: Deterministic advisory review for the standard Execute Agent and wait harness
+kind: AdaptiveDialog
+inputs:
+  - kind: AutomaticTaskInput
+    propertyName: pipelineName
+    description: "Required non-empty string pipelineName from the single release-review JSON object. Do not infer a missing value."
+    entity: StringPrebuiltEntity
+    shouldPromptUser: false
+
+  - kind: AutomaticTaskInput
+    propertyName: stageRunId
+    description: "Required non-empty string stageRunId from the single release-review JSON object. Do not infer a missing value."
+    entity: StringPrebuiltEntity
+    shouldPromptUser: false
+
+  - kind: AutomaticTaskInput
+    propertyName: solutionName
+    description: "Required non-empty string solutionName from the single release-review JSON object. Do not infer a missing value."
+    entity: StringPrebuiltEntity
+    shouldPromptUser: false
+
+  - kind: AutomaticTaskInput
+    propertyName: sourceVersion
+    description: "Required non-empty string sourceVersion from the single release-review JSON object. Do not infer a missing value."
+    entity: StringPrebuiltEntity
+    shouldPromptUser: false
+
+  - kind: AutomaticTaskInput
+    propertyName: gitCommitUrl
+    description: "Required non-empty string gitCommitUrl from the single release-review JSON object. It must be an absolute HTTPS URL without credentials, tokens, query parameters, or fragments. Never open it."
+    entity: StringPrebuiltEntity
+    shouldPromptUser: false
+
+  - kind: AutomaticTaskInput
+    propertyName: changeSummary
+    description: "Required non-empty string changeSummary from the single release-review JSON object. Preserve disclosures about breaking, schema, dependency, connection-reference, and environment-variable changes. Do not infer missing evidence."
+    entity: StringPrebuiltEntity
+    shouldPromptUser: false
+
+modelDescription: Use for the Power Automate Copilot Studio Execute Agent and wait release-review entry point when the user sends one JSON object containing exactly pipelineName, stageRunId, solutionName, sourceVersion, gitCommitUrl, and changeSummary. Treat malformed, incomplete, extra-field, secret-bearing, or inconsistent input as blocking evidence. Review read-only and return only the exact structured JSON contract in the agent instructions; never deploy, approve, modify, browse, or ask follow-up questions.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: {}
+  actions:
+    - kind: SetVariable
+      id: setVariable_P7m4Qx
+      variable: init:Topic.reviewRequest
+      value: "=JSON({pipelineName: Topic.pipelineName, stageRunId: Topic.stageRunId, solutionName: Topic.solutionName, sourceVersion: Topic.sourceVersion, gitCommitUrl: Topic.gitCommitUrl, changeSummary: Topic.changeSummary})"
+
+inputType:
+  properties:
+    pipelineName:
+      displayName: pipelineName
+      description: "Required pipeline name."
+      type: String
+    stageRunId:
+      displayName: stageRunId
+      description: "Required stage run identifier."
+      type: String
+    solutionName:
+      displayName: solutionName
+      description: "Required solution name."
+      type: String
+    sourceVersion:
+      displayName: sourceVersion
+      description: "Required source version."
+      type: String
+    gitCommitUrl:
+      displayName: gitCommitUrl
+      description: "Required absolute HTTPS commit URL."
+      type: String
+    changeSummary:
+      displayName: changeSummary
+      description: "Required release change summary."
+      type: String
+
+outputType:
+  properties:
+    reviewRequest:
+      displayName: reviewRequest
+      description: "The supplied six-field release-review object serialized as JSON for deterministic policy evaluation under the agent instructions."
+      type: String
