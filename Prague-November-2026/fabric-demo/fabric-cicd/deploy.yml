@@ -1,0 +1,11 @@
+core:
+  workspace_id: "f5337ef0-3bbe-4ae2-a293-49028c04068a"
+  repository_directory: ".."
+  item_types_in_scope:
+    - DataPipeline
+
+publish:
+  skip: false
+
+unpublish:
+  skip: true
