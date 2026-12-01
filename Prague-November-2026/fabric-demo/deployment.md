@@ -11,6 +11,14 @@ Spark, notebook, warehouse, AI, or paid Azure capacity.
 - Deployment direction: DEV to TEST
 - Git item root: `Prague-November-2026/fabric-demo`
 - Repository branch: `blakebeckemeyer-prague-fabric-demo`
+- DEV item: `919aced1-0aa9-4009-aba2-45dd9bd227ec`
+- TEST item: `3b2840f9-480b-49a3-ae34-39221dfaf7c8`
+- DEV completed run: `53a232a7-fde1-49f6-adad-5e013cf42f06`
+- TEST completed run: `fbfc5245-9eea-4022-93cb-c0f1c167d288`
+
+The active capacity is a 60-day Microsoft-managed trial in Central US, not the
+Azure F0 capacity. The dedicated Prague subscription remains the billing
+boundary and contains no Fabric capacity.
 
 ## Dependency validation
 
@@ -33,8 +41,25 @@ default merely to make the pipeline visually simpler.
 - **The `fabric-cicd` Python package** deploys REST-supported Fabric items from
   Git-backed definitions. It is a separate automation option, not a deployment
   plan feature.
-- This demo's verified live promotion uses a Fabric deployment pipeline through
-  the REST API. The DEV workspace is also connected to this Git branch/folder.
+- This repo does not claim an active Fabric deployment plan or workspace Git
+  connection. Its verified definition is versioned in this folder and
+  `Deploy-PragueFabricDemo.ps1` promotes it with the supported Fabric REST
+  create/update-definition API. That script can optionally run the pipeline and
+  records the resulting job ID/status.
+
+## Verify
+
+Run from the repository root after selecting the personal-tenant account:
+
+```powershell
+.\Prague-November-2026\fabric-demo\Verify-PragueFabricDemo.ps1
+```
+
+The verification queries both workspaces, compares the live Data Pipeline
+definition with Git, asserts the `Generate upstream token` dependency and
+`PRAGUE_DEPENDENCY_OUT_OF_ORDER` failure branch, and reports the latest completed
+run. `evidence.json` records the verified IDs and runs used in the conference
+run sheet.
 
 ## Safety
 
