@@ -1,0 +1,19 @@
+$schema: https://developer.microsoft.com/json-schemas/fabric/item/deploymentPlan/definition/plan/1.0.0/schema.json
+version: 1.0.0
+groups:
+  - name: Release verification
+    logicalId: 1ef7fceb-b93d-4cf3-9446-f2dd5ccba67c
+  - name: Prague dependency demo
+    logicalId: 6bcbaf73-ef62-49a8-9ce0-1d4b8e0fc711
+    dependsOn:
+      - groupName: Release verification
+    preActions:
+      - name: Pre-deployment verification
+        job:
+          type: Execute
+          logicalId: 1ef7fceb-b93d-4cf3-9446-f2dd5ccba67c
+    postActions:
+      - name: Post-deployment verification
+        job:
+          type: Execute
+          logicalId: 1ef7fceb-b93d-4cf3-9446-f2dd5ccba67c

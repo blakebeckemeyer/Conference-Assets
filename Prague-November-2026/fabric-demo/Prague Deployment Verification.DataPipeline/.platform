@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataPipeline",
+    "displayName": "Prague Deployment Verification",
+    "description": "Fast no-data verification action used before and after the Prague dependency demo deployment."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "1ef7fceb-b93d-4cf3-9446-f2dd5ccba67c"
+  }
+}

@@ -62,7 +62,9 @@
       }
     },
     "annotations": [
-      "Synthetic conference demo; no external data, credentials, or paid capacity required."
+      "Synthetic conference demo; no external data, credentials, or paid capacity required.",
+      "Expanded deployment-plan sequence: verification pre-action, dependency deployment, verification post-action.",
+      "Explicit two-item plan rehearsal version 2."
     ]
   }
 }

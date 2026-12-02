@@ -1,7 +1,7 @@
 {
   "tenantId": "35d6f5b2-4e89-4eee-9240-aea3d5c8ab7c",
   "account": "beckemeyer@sportsguy4xgmail.onmicrosoft.com",
-  "verifiedAtUtc": "2026-12-01T08:06:50.409099+00:00",
+  "verifiedAtUtc": "2026-12-02T22:26:05.920000+00:00",
   "billingSubscription": {
     "id": "2ac72e1f-9c2b-4e7d-8d86-dd58092270a0",
     "name": "Prague Fabric CI/CD Demo",
@@ -19,8 +19,13 @@
       "id": "5636e08d-7543-4c45-9366-ffdd5dee0fb2",
       "url": "https://app.fabric.microsoft.com/groups/5636e08d-7543-4c45-9366-ffdd5dee0fb2/list?experience=fabric-developer",
       "pipelineId": "919aced1-0aa9-4009-aba2-45dd9bd227ec",
+      "verificationPipelineId": "5c58dafa-8640-4be6-8cd7-41d98b086474",
       "pipelineUrl": "https://app.fabric.microsoft.com/groups/5636e08d-7543-4c45-9366-ffdd5dee0fb2/pipelines/919aced1-0aa9-4009-aba2-45dd9bd227ec?experience=fabric-developer",
       "deploymentPlanId": "645e1b68-2bb1-40e4-8ff6-5c2a8e7b1cf6",
+      "verificationRunId": "d81da87e-d9bb-49e8-b672-644ed37084ee",
+      "verificationRunStatus": "Completed",
+      "verificationRunStartedUtc": "2026-12-02T22:30:26.6033333",
+      "verificationRunEndedUtc": "2026-12-02T22:30:39.6933333",
       "runId": "53a232a7-fde1-49f6-adad-5e013cf42f06",
       "runStatus": "Completed",
       "runStartedUtc": "2026-11-30T18:01:49.8033333",
@@ -30,8 +35,13 @@
       "id": "f5337ef0-3bbe-4ae2-a293-49028c04068a",
       "url": "https://app.fabric.microsoft.com/groups/f5337ef0-3bbe-4ae2-a293-49028c04068a/list?experience=fabric-developer",
       "pipelineId": "3b2840f9-480b-49a3-ae34-39221dfaf7c8",
+      "verificationPipelineId": "d12d6c5d-3638-40f6-a8fd-84f9a1f31424",
       "pipelineUrl": "https://app.fabric.microsoft.com/groups/f5337ef0-3bbe-4ae2-a293-49028c04068a/pipelines/3b2840f9-480b-49a3-ae34-39221dfaf7c8?experience=fabric-developer",
       "deploymentPlanId": "4ad4e99e-14f5-476a-96e9-1a0047ec7116",
+      "verificationRunId": "994d7e48-e919-428b-915f-c2b73bdff63e",
+      "verificationRunStatus": "Completed",
+      "verificationRunStartedUtc": "2026-12-02T22:30:41.2066667",
+      "verificationRunEndedUtc": "2026-12-02T22:30:54.9866667",
       "runId": "fbfc5245-9eea-4022-93cb-c0f1c167d288",
       "runStatus": "Completed",
       "runStartedUtc": "2026-11-30T18:01:13.7133333",
@@ -65,22 +75,22 @@
         "displayName": "Prague DEV to TEST Plan",
         "sourceWorkspaceId": "5636e08d-7543-4c45-9366-ffdd5dee0fb2",
         "targetItemId": "4ad4e99e-14f5-476a-96e9-1a0047ec7116",
-        "shape": "one deployment group, no actions",
+        "shape": "two deployment groups, one dependency, pre-action, post-action",
         "definitionApiUrl": "https://api.fabric.microsoft.com/v1/workspaces/5636e08d-7543-4c45-9366-ffdd5dee0fb2/items/645e1b68-2bb1-40e4-8ff6-5c2a8e7b1cf6/getDefinition",
-        "purpose": "Orders the existing deployment operation; it does not replace it."
+        "purpose": "Deploys verification first, then the dependency demo with verification actions around its deployment."
       },
-      "operationId": "358d5a90-3d31-482f-8e68-2b720df8d27a",
-      "operationUrl": "https://api.fabric.microsoft.com/v1/operations/358d5a90-3d31-482f-8e68-2b720df8d27a",
-      "pipelineOperationId": "a1817358-7549-48f5-a3c0-7ea7c89b6445",
-      "pipelineOperationUrl": "https://api.fabric.microsoft.com/v1/deploymentPipelines/0dfc69fe-030b-4e6b-bf8f-4057799ed4c2/operations/a1817358-7549-48f5-a3c0-7ea7c89b6445",
-      "startedUtc": "2026-12-01T08:02:25.83",
-      "endedUtc": "2026-12-01T08:02:30.75",
+      "operationId": "10e85d81-5c30-4ece-9829-fed28a4e3ba8",
+      "operationUrl": "https://api.fabric.microsoft.com/v1/operations/10e85d81-5c30-4ece-9829-fed28a4e3ba8",
+      "pipelineOperationId": "57784086-4e01-4af0-a25a-91b6e82c9b9d",
+      "pipelineOperationUrl": "https://api.fabric.microsoft.com/v1/deploymentPipelines/0dfc69fe-030b-4e6b-bf8f-4057799ed4c2/operations/57784086-4e01-4af0-a25a-91b6e82c9b9d",
+      "startedUtc": "2026-12-02T22:26:01.147",
+      "endedUtc": "2026-12-02T22:26:05.92",
       "executionPlanSteps": [
         {
           "index": 0,
-          "type": "DeploymentPlan",
-          "sourceItemId": "645e1b68-2bb1-40e4-8ff6-5c2a8e7b1cf6",
-          "targetItemId": "4ad4e99e-14f5-476a-96e9-1a0047ec7116",
+          "type": "DataPipeline",
+          "sourceItemId": "5c58dafa-8640-4be6-8cd7-41d98b086474",
+          "targetItemId": "d12d6c5d-3638-40f6-a8fd-84f9a1f31424",
           "status": "Succeeded"
         },
         {
@@ -88,6 +98,13 @@
           "type": "DataPipeline",
           "sourceItemId": "919aced1-0aa9-4009-aba2-45dd9bd227ec",
           "targetItemId": "3b2840f9-480b-49a3-ae34-39221dfaf7c8",
+          "status": "Succeeded"
+        },
+        {
+          "index": 2,
+          "type": "DeploymentPlan",
+          "sourceItemId": "645e1b68-2bb1-40e4-8ff6-5c2a8e7b1cf6",
+          "targetItemId": "4ad4e99e-14f5-476a-96e9-1a0047ec7116",
           "status": "Succeeded"
         }
       ]

@@ -9,7 +9,10 @@ personal tenant. `Prague Dependency Demo` is versioned under
 `fabric-demo/Prague Dependency Demo.DataPipeline`, promoted from DEV workspace
 `5636e08d-7543-4c45-9366-ffdd5dee0fb2` to TEST workspace
 `f5337ef0-3bbe-4ae2-a293-49028c04068a`, and has completed real runs in both.
-The dependency edge requires `Generate upstream token` to succeed before the
+The deployment plan now contains two groups and two verification-action slots:
+deploy `Prague Deployment Verification`, then deploy `Prague Dependency Demo`
+with a pre- and post-deployment verification run. The dependency edge requires
+`Generate upstream token` to succeed before the
 downstream token validation; an invalid or out-of-order token takes the explicit
 `PRAGUE_DEPENDENCY_OUT_OF_ORDER` failure path. The demo now records three
 separate, real mechanisms: direct Fabric REST, a DEV→TEST deployment pipeline
