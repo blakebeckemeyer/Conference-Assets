@@ -1,0 +1,70 @@
+{
+  "properties": {
+    "activities": [
+      {
+        "type": "SetVariable",
+        "typeProperties": {
+          "variableName": "generatedToken",
+          "value": "PRAGUE-2026"
+        },
+        "policy": {
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "Generate upstream token",
+        "dependsOn": []
+      },
+      {
+        "type": "IfCondition",
+        "typeProperties": {
+          "expression": {
+            "value": "@equals(variables('generatedToken'), 'PRAGUE-2026')",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "type": "Wait",
+              "typeProperties": {
+                "waitTimeInSeconds": 1
+              },
+              "name": "Validated downstream step",
+              "dependsOn": []
+            }
+          ],
+          "ifFalseActivities": [
+            {
+              "type": "Fail",
+              "typeProperties": {
+                "message": "Ordering validation failed: the upstream token is missing or invalid.",
+                "errorCode": "PRAGUE_DEPENDENCY_OUT_OF_ORDER"
+              },
+              "name": "Reject out of order run",
+              "dependsOn": []
+            }
+          ]
+        },
+        "name": "Validate dependency order",
+        "dependsOn": [
+          {
+            "activity": "Generate upstream token",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      }
+    ],
+    "parameters": {},
+    "variables": {
+      "generatedToken": {
+        "type": "String",
+        "defaultValue": ""
+      }
+    },
+    "annotations": [
+      "Synthetic conference demo; no external data, credentials, or paid capacity required.",
+      "Expanded deployment-plan sequence: verification pre-action, dependency deployment, verification post-action.",
+      "Explicit two-item plan rehearsal version 2."
+    ]
+  }
+}

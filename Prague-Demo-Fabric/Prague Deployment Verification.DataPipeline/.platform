@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataPipeline",
+    "displayName": "Prague Deployment Verification",
+    "description": "Synthetic pre/post deployment verification for the Prague Fabric CI/CD demo."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "14df2d23-089a-4513-adde-72e4424b073c"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "properties": {
+    "activities": [
+      {
+        "type": "SetVariable",
+        "typeProperties": {
+          "variableName": "releaseMarker",
+          "value": "PRAGUE-READY"
+        },
+        "policy": {
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "Set release marker",
+        "dependsOn": []
+      },
+      {
+        "type": "IfCondition",
+        "typeProperties": {
+          "expression": {
+            "value": "@equals(variables('releaseMarker'), 'PRAGUE-READY')",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "type": "Wait",
+              "typeProperties": {
+                "waitTimeInSeconds": 1
+              },
+              "name": "Verification passed",
+              "dependsOn": []
+            }
+          ],
+          "ifFalseActivities": [
+            {
+              "type": "Fail",
+              "typeProperties": {
+                "message": "Deployment verification failed because the release marker is unavailable.",
+                "errorCode": "PRAGUE_VERIFICATION_FAILED"
+              },
+              "name": "Reject invalid release",
+              "dependsOn": []
+            }
+          ]
+        },
+        "name": "Validate release marker",
+        "dependsOn": [
+          {
+            "activity": "Set release marker",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      }
+    ],
+    "parameters": {},
+    "variables": {
+      "releaseMarker": {
+        "type": "String",
+        "defaultValue": ""
+      }
+    },
+    "annotations": [
+      "Synthetic conference pre/post deployment verification; no external data, credentials, or paid capacity required.",
+      "Expanded deployment-plan rehearsal version 2."
+    ]
+  }
+}
