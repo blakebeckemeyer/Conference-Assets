@@ -10,6 +10,7 @@
 .projection-svg{width:100%;height:auto;max-height:300px;display:block}
 .projection-svg text{font:11px Arial,sans-serif;fill:#3f5042}
 .chart-legend{display:flex;flex-wrap:wrap;gap:8px 18px;list-style:none;padding:0;margin:6px 0 0;font-size:12px}
+.legend-marker{width:42px;height:10px;vertical-align:middle}
 @media print{
   @page{size:landscape;margin:12mm}
   body{background:#fff;color:#111;font:9pt Arial,sans-serif;line-height:1.35}

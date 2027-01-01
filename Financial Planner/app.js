@@ -10,6 +10,7 @@
   let nextId = 1;
   const id = () => String(nextId++);
   let plan;
+  let savedPartner = null;
 
   function newScenario(name, retireAge, partTimeIncome, partTimeEnd) {
     return { id: id(), name, retireAge, partTimeIncome, partTimeEnd, strategy: 'expenses', rate: 4,
@@ -47,10 +48,16 @@
     return `<label>${label}<input ${limits} data-collection="${collection}" data-id="${item.id}" data-key="${key}" value="${value}"></label>`;
   }
 
+  function removeLabel(collection, item, index) {
+    const kinds = { assets: 'asset', debts: 'debt', housingChanges: 'housing change', returnChanges: 'return change', scenarios: 'scenario' };
+    const detail = item.name ? `: ${item.name}` : '';
+    return `Remove ${kinds[collection]} ${index + 1}${detail}`;
+  }
+
   function renderEntries() {
-    $('assets').innerHTML = plan.assets.length ? plan.assets.map(asset => `
+    $('assets').innerHTML = plan.assets.length ? plan.assets.map((asset, index) => `
       <div class="entry">
-        <div class="entry-top"><input aria-label="Asset name" data-collection="assets" data-id="${asset.id}" data-key="name" value="${escapeHtml(asset.name)}"><button class="remove" data-remove="assets" data-id="${asset.id}" type="button">Remove</button></div>
+        <div class="entry-top"><input aria-label="Asset name" data-collection="assets" data-id="${asset.id}" data-key="name" value="${escapeHtml(asset.name)}"><button class="remove" aria-label="${escapeHtml(removeLabel('assets', asset, index))}" data-remove="assets" data-id="${asset.id}" type="button">Remove</button></div>
         <div class="fields four">
           <label>Type<select data-collection="assets" data-id="${asset.id}" data-key="type">${['Traditional IRA', 'Roth IRA', 'Traditional 401(k)', 'Roth 401(k)', 'Brokerage', 'Cash', 'Real estate', 'Other'].map(type => `<option${asset.type === type ? ' selected' : ''}>${type}</option>`).join('')}</select></label>
           ${field('assets', asset, 'balance', 'Current value ($)', { numeric: true, min: 0 })}
@@ -58,33 +65,33 @@
           <label>Use for spending<select data-collection="assets" data-id="${asset.id}" data-key="investable"><option value="true"${asset.investable ? ' selected' : ''}>Investable</option><option value="false"${!asset.investable ? ' selected' : ''}>Not investable</option></select></label>
         </div>
       </div>`).join('') : '<p class="empty">No assets yet. Add one to get started.</p>';
-    $('debts').innerHTML = plan.debts.length ? plan.debts.map(debt => `
+    $('debts').innerHTML = plan.debts.length ? plan.debts.map((debt, index) => `
       <div class="entry">
-        <div class="entry-top"><input aria-label="Debt name" data-collection="debts" data-id="${debt.id}" data-key="name" value="${escapeHtml(debt.name)}"><button class="remove" data-remove="debts" data-id="${debt.id}" type="button">Remove</button></div>
+        <div class="entry-top"><input aria-label="Debt name" data-collection="debts" data-id="${debt.id}" data-key="name" value="${escapeHtml(debt.name)}"><button class="remove" aria-label="${escapeHtml(removeLabel('debts', debt, index))}" data-remove="debts" data-id="${debt.id}" type="button">Remove</button></div>
         <div class="fields">
           ${field('debts', debt, 'balance', 'Balance ($)', { numeric: true, min: 0 })}
           ${field('debts', debt, 'rate', 'Interest rate (%)', { numeric: true, min: 0, max: 100, step: 0.1 })}
           ${field('debts', debt, 'payment', 'Monthly payment ($)', { numeric: true, min: 0 })}
         </div>
       </div>`).join('') : '<p class="empty">No debts added.</p>';
-    $('housing-changes').innerHTML = plan.housingChanges.length ? plan.housingChanges.map(change => `
+    $('housing-changes').innerHTML = plan.housingChanges.length ? plan.housingChanges.map((change, index) => `
       <div class="entry">
-        <div class="entry-top"><strong>Housing change</strong><button class="remove" data-remove="housingChanges" data-id="${change.id}" type="button">Remove</button></div>
+        <div class="entry-top"><strong>Housing change</strong><button class="remove" aria-label="${removeLabel('housingChanges', change, index)}" data-remove="housingChanges" data-id="${change.id}" type="button">Remove</button></div>
         <div class="fields two">
           ${field('housingChanges', change, 'age', 'Starting at age', { numeric: true, min: 18, max: 119 })}
           ${field('housingChanges', change, 'amount', 'Annual housing cost ($)', { numeric: true, min: 0 })}
         </div>
       </div>`).join('') : '<p class="empty">No changes scheduled. The starting amount applies throughout retirement.</p>';
     $('add-housing-change').disabled = plan.housingChanges.length >= 102;
-    $('return-changes').innerHTML = plan.returnChanges.length ? plan.returnChanges.map(change => `
-      <div class="entry"><div class="entry-top"><strong>Annual return</strong><button class="remove" data-remove="returnChanges" data-id="${change.id}" type="button">Remove</button></div><div class="fields two">
+    $('return-changes').innerHTML = plan.returnChanges.length ? plan.returnChanges.map((change, index) => `
+      <div class="entry"><div class="entry-top"><strong>Annual return</strong><button class="remove" aria-label="${removeLabel('returnChanges', change, index)}" data-remove="returnChanges" data-id="${change.id}" type="button">Remove</button></div><div class="fields two">
         ${field('returnChanges', change, 'age', 'Starting at first person’s age', { numeric: true, min: 18, max: 119 })}
         ${field('returnChanges', change, 'rate', 'Annual return (%)', { numeric: true, min: -100, max: 100, step: 0.1 })}
       </div></div>`).join('') : '<p class="empty">No return changes; each asset uses its own annual growth rate.</p>';
     $('add-return-change').disabled = plan.returnChanges.length >= 102;
     $('scenario-cards').innerHTML = plan.scenarios.map((scenario, index) => `
       <div class="scenario-card">
-        <div class="entry-top"><input aria-label="Scenario ${index + 1} name" data-collection="scenarios" data-id="${scenario.id}" data-key="name" value="${escapeHtml(scenario.name)}">${plan.scenarios.length > 1 ? `<button class="remove" data-remove="scenarios" data-id="${scenario.id}" type="button">Remove</button>` : ''}</div>
+        <div class="entry-top"><input aria-label="Scenario ${index + 1} name" data-collection="scenarios" data-id="${scenario.id}" data-key="name" value="${escapeHtml(scenario.name)}">${plan.scenarios.length > 1 ? `<button class="remove" aria-label="${escapeHtml(removeLabel('scenarios', scenario, index))}" data-remove="scenarios" data-id="${scenario.id}" type="button">Remove</button>` : ''}</div>
         <div class="fields">
           ${field('scenarios', scenario, 'retireAge', 'First person retires at age', { numeric: true, min: 18, max: 119 })}
           ${field('scenarios', scenario, 'partTimeIncome', 'Part-time income / year before tax ($)', { numeric: true, min: 0 })}
@@ -122,7 +129,6 @@
     partnerDestination.innerHTML = destination.innerHTML;
     if (plan.partner) {
       partnerDestination.value = plan.partner.destination;
-      if (partnerDestination.value !== plan.partner.destination) plan.partner.destination = '';
     }
     const ledger = $('ledger-scenario');
     const selected = ledger.value;
@@ -167,10 +173,23 @@
     const width = 760, left = 115, right = 735, top = 20, bottom = 200;
     const lines = projections.map(({ scenario, result }, index) => {
       const points = result.rows.map((row, i) => `${(left + (count === 1 ? 0 : i / (count - 1) * (right - left))).toFixed(1)},${(bottom - row.end / max * (bottom - top)).toFixed(1)}`).join(' ');
-      return result.rows.length === 1 ? `<circle cx="${left}" cy="${(bottom - result.rows[0].end / max * (bottom - top)).toFixed(1)}" r="3" fill="${colors[index % colors.length]}"/>` : `<polyline points="${points}" fill="none" stroke="${colors[index % colors.length]}" stroke-width="2.5"${index >= colors.length ? ` stroke-dasharray="${4 + index} 4"` : ''}/>`;
+      return result.rows.length === 1 ? `<circle cx="${left}" cy="${(bottom - result.rows[0].end / max * (bottom - top)).toFixed(1)}" r="3" fill="${colors[index % colors.length]}"/>` : `<polyline points="${points}" fill="none" stroke="${colors[index % colors.length]}" stroke-width="2.5"${dashAttribute(index)}/>`;
     }).join('');
-    const legend = projections.map(({ scenario }, index) => `<li><span style="color:${colors[index % colors.length]}">●</span> ${escapeHtml(scenario.name || 'Unnamed scenario')}</li>`).join('');
+    const legend = projections.map(({ scenario }, index) => `<li>${legendMarker(colors[index % colors.length], index)} ${escapeHtml(scenario.name || 'Unnamed scenario')}</li>`).join('');
     return `<svg class="projection-svg" viewBox="0 0 ${width} 235" role="img" aria-label="Investable assets at each year-end for each scenario. Exact values are in the annual table."><line x1="${left}" x2="${right}" y1="${bottom}" y2="${bottom}" stroke="#9ba99a"/><line x1="${left}" x2="${right}" y1="${top}" y2="${top}" stroke="#dfe5da"/><text x="${left - 8}" y="${top + 4}" text-anchor="end">${escapeHtml(formatMoney(max))}</text><text x="${left - 8}" y="${bottom}" text-anchor="end">$0</text>${lines}<text x="${left}" y="222">Age ${plan.age + 1}</text><text x="${right}" y="222" text-anchor="end">Age ${plan.horizon}</text></svg><ul class="chart-legend">${legend}</ul>`;
+  }
+
+  function dashAttribute(index) {
+    if (index === 0) return '';
+    const pattern = [...index.toString(2)].flatMap(bit => bit === '1' ? [8, 3, 2, 3] : [2, 3, 8, 3]);
+    pattern.push(2, 8);
+    return ` stroke-dasharray="${pattern.join(' ')}"`;
+  }
+
+  function legendMarker(color, index) {
+    const dash = dashAttribute(index);
+    const length = Math.max(42, (dash.match(/\d+/g) || []).reduce((sum, value) => sum + Number(value), 0));
+    return `<svg class="legend-marker" style="width:${length}px" viewBox="0 0 ${length} 10" aria-hidden="true"><line x1="0" x2="${length}" y1="5" y2="5" stroke="${color}" stroke-width="2.5"${dash}/></svg>`;
   }
 
   function cashflowChart(selected) {
@@ -183,11 +202,11 @@
     const rows = selected.result.rows;
     const max = Math.max(1, ...rows.flatMap(row => series.map(item => row[item.key])));
     const left = 115, right = 735, top = 20, bottom = 200;
-    const paths = series.map(item => {
+    const paths = series.map((item, index) => {
       const points = rows.map((row, i) => `${(left + (rows.length === 1 ? 0 : i / (rows.length - 1) * (right - left))).toFixed(1)},${(bottom - row[item.key] / max * (bottom - top)).toFixed(1)}`).join(' ');
-      return rows.length === 1 ? `<circle cx="${left}" cy="${(bottom - rows[0][item.key] / max * (bottom - top)).toFixed(1)}" r="3" fill="${item.color}"/>` : `<polyline points="${points}" fill="none" stroke="${item.color}" stroke-width="2.5"/>`;
+      return rows.length === 1 ? `<circle cx="${left}" cy="${(bottom - rows[0][item.key] / max * (bottom - top)).toFixed(1)}" r="3" fill="${item.color}"/>` : `<polyline points="${points}" fill="none" stroke="${item.color}" stroke-width="2.5"${dashAttribute(index)}/>`;
     }).join('');
-    const legend = series.map(item => `<li><span style="color:${item.color}">●</span> ${item.name}</li>`).join('');
+    const legend = series.map((item, index) => `<li>${legendMarker(item.color, index)} ${item.name}</li>`).join('');
     return `<svg class="projection-svg" viewBox="0 0 760 235" role="img" aria-label="Annual Social Security, housing, gross withdrawals, and estimated federal tax for the selected scenario. Exact values are in the annual table."><line x1="${left}" x2="${right}" y1="${bottom}" y2="${bottom}" stroke="#9ba99a"/><line x1="${left}" x2="${right}" y1="${top}" y2="${top}" stroke="#dfe5da"/><text x="${left - 8}" y="${top + 4}" text-anchor="end">${escapeHtml(formatMoney(max))}</text><text x="${left - 8}" y="${bottom}" text-anchor="end">$0</text>${paths}<text x="${left}" y="222">Age ${plan.age}</text><text x="${right}" y="222" text-anchor="end">Age ${plan.horizon - 1}</text></svg><ul class="chart-legend">${legend}</ul>`;
   }
 
@@ -209,6 +228,7 @@
         <h3>Debts</h3><ul>${items(plan.debts, debt => `<li>${escapeHtml(debt.name || 'Unnamed debt')}: ${formatMoney(debt.balance)}, ${debt.rate}% annual interest, ${formatMoney(debt.payment)} monthly payment</li>`)}</ul>
       </section>
       <section class="report-method"><h2>Important context</h2><p>Educational illustration only, not individualized financial, tax, investment, or legal advice. Federal tax estimates use 2026 ordinary-income brackets and standard deductions as a historical baseline, inflated from the start of the plan at the assumed inflation rate, not automatically updated law. Traditional withdrawals, part-time income and other retirement income are fully taxable; Roth withdrawals are assumed qualified. Social Security is partially taxable based on modeled income and fixed statutory thresholds. Filing status does not change after a death. Taxes before retirement, state and payroll taxes, capital gains, basis, Roth qualification, early withdrawal penalties, conversions, RMDs, other deductions and credits are not modeled. Brokerage and other non-retirement withdrawals are assumed untaxed. Estimates may materially overstate or understate taxes; consult a qualified professional.</p><p>Withdrawals occur after annual growth, in the asset order listed. The expense strategy attempts to fund spending and estimated federal taxes after income; the initial portfolio percentage strategy withdraws a gross percentage of retirement assets, adjusted for inflation. Both contributions and employer match go into the selected destination and receive its tax treatment, which may not reflect actual plan rules. Excess income and withdrawals are not saved. Debt interest and payments are calculated monthly. Household spending begins at first person's retirement or death. The second person's salary is only used for match, not household cash flow. Social Security and survivor benefits are user estimates, not calculated eligibility or benefits; survivor estimates replace both benefits immediately after a modeled death. No cash flows are modeled after the last death; assets continue growing and debts remain outstanding, not an estate projection. Returns and inflation are assumptions, not guarantees; fees, contribution limits and housing transactions are omitted. The planning horizon is not a life expectancy estimate.</p></section>
+      <section><p>Before retirement, scheduled debt payments are assumed funded externally. In retirement, available annual cash after tax and other spending pays debts in listed order, applied to monthly payments. Unpaid debt remains outstanding; the funding gap includes scheduled unpaid payments but not overdue payments from prior years.</p></section>
       <section><h2>Insights for ${escapeHtml(selected.scenario.name || 'Unnamed scenario')}</h2><p>These are rule-based educational comparisons, not individualized advice.</p>${insights.map(item => `<h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.body)}</p>`).join('')}</section>
       <section><h2>Investment paths</h2>${chartMarkup(projections)}<h2>Retirement cash flows: ${escapeHtml(selected.scenario.name || 'Unnamed scenario')}</h2>${cashflowChart(selected)}</section>
       ${projections.map(({ scenario, result }) => {
@@ -290,7 +310,8 @@
     else if (target.id === 'taxStatus') plan.taxStatus = target.value;
     else if (target.id === 'deathAge') plan.deathAge = target.value === '' ? null : Number(target.value);
     else if (target.id === 'partner-enabled') {
-      plan.partner = target.checked ? { age: plan.age, deathAge: null, salary: 0, contribution: 0, matchRate: 0, matchLimit: 0, destination: '' } : null;
+      if (!target.checked) savedPartner = plan.partner;
+      plan.partner = target.checked ? savedPartner || { age: plan.age, deathAge: null, salary: 0, contribution: 0, matchRate: 0, matchLimit: 0, destination: '' } : null;
       load();
       return;
     }
@@ -306,6 +327,10 @@
       if (!item) return;
       const key = target.dataset.key;
       item[key] = key === 'investable' ? target.value === 'true' : target.type === 'number' ? (target.value === '' ? NaN : Number(target.value)) : target.value;
+      if (key === 'name') {
+        const button = target.closest('.entry-top').querySelector('button.remove');
+        if (button) button.setAttribute('aria-label', removeLabel(target.dataset.collection, item, plan[target.dataset.collection].indexOf(item)));
+      }
       if ((target.dataset.collection === 'assets' && (key === 'name' || key === 'investable')) || (target.dataset.collection === 'scenarios' && key === 'name')) updateSelectors();
     } else if (target.id !== 'ledger-scenario') return;
     renderResults();
@@ -313,7 +338,7 @@
   document.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button) return;
-    if (button.id === 'reset') { plan = example(); load(); return; }
+    if (button.id === 'reset') { savedPartner = null; plan = example(); load(); return; }
     if (button.id === 'export-results') {
       if (validate().length) return;
       window.print();
@@ -335,7 +360,10 @@
       const rate = previous ? previous.rate : plan.assets.find(asset => asset.investable)?.rate ?? 0;
       plan.returnChanges.push({ id: id(), age: available, rate });
     }
-    else if (button.id === 'add-scenario') plan.scenarios.push(newScenario('New scenario', 65, 0, 65));
+    else if (button.id === 'add-scenario') {
+      const retirementAge = Number.isInteger(plan.horizon) && plan.horizon >= 19 && plan.horizon <= 120 ? Math.min(65, plan.horizon - 1) : 65;
+      plan.scenarios.push(newScenario('New scenario', retirementAge, 0, retirementAge));
+    }
     else if (button.dataset.remove) plan[button.dataset.remove] = plan[button.dataset.remove].filter(item => item.id !== button.dataset.id);
     else return;
     renderEntries();
