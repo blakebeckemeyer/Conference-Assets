@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Horizon | Retirement planner</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="model.js"></script>
+  <script defer src="insights.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">H</span><span>horizon<small>YOUR RETIREMENT PLANNER</small></span></div>
+    <div class="privacy"><span class="privacy-dot"></span> Private by design <span class="privacy-detail">· Nothing is saved or sent</span></div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <div class="eyebrow"><span></span> A LITTLE CLARITY GOES A LONG WAY</div>
+        <h1>Make room for<br><em>your future.</em></h1>
+        <p>Explore what retirement could look like, on your terms. Start with the example below, then make it yours.</p>
+        <div class="hero-actions"><a class="button primary" href="#your-plan">Build your plan <span>↗</span></a><a class="text-link" href="#how-it-works">How it works ↓</a></div>
+      </div>
+      <div class="hero-card" aria-hidden="true">
+        <div class="hero-card-head"><span>THE BIG PICTURE</span><span>✳</span></div>
+        <div class="hero-card-label">Your future, in focus.</div>
+        <svg viewBox="0 0 360 160" preserveAspectRatio="none"><path d="M0 148 C45 145 56 118 92 126 S143 108 176 104 S228 75 254 80 S310 37 360 17 L360 160 L0 160Z" fill="#d9e8d1"/><path d="M0 148 C45 145 56 118 92 126 S143 108 176 104 S228 75 254 80 S310 37 360 17" fill="none" stroke="#416c4e" stroke-width="3"/><circle cx="360" cy="17" r="6" fill="#416c4e"/></svg>
+        <div class="hero-card-foot"><span>TODAY</span><span>YOUR TOMORROW</span></div>
+      </div>
+    </section>
+
+    <section class="notice"><span class="notice-icon">✳</span><div><strong>A safe space to explore.</strong> Everything stays in this browser tab. Your inputs disappear when you refresh or close it. Example numbers are illustrative, not a recommendation.</div></section>
+
+    <section id="your-plan" class="section">
+      <div class="section-heading"><div><div class="eyebrow">01 / YOUR STARTING POINT</div><h2>Let's get to know your numbers.</h2><p>Change any number to see your plan update. Dollar amounts are in USD.</p></div><button id="reset" class="button outline" type="button">Reset example</button></div>
+      <div id="errors" class="errors" role="alert" hidden></div>
+      <div class="summary" aria-live="polite">
+        <div><span>WHAT YOU OWN</span><strong id="total-assets">—</strong><small>Assets today</small></div>
+        <div><span>WHAT YOU OWE</span><strong id="total-debts">—</strong><small>Remaining balances</small></div>
+        <div><span>YOUR NET WORTH</span><strong id="net-worth">—</strong><small>Assets minus debts</small></div>
+        <div><span>INVESTABLE ASSETS</span><strong id="investable">—</strong><small>Available for withdrawals</small></div>
+      </div>
+
+      <div class="layout">
+        <div class="stack">
+          <section class="panel">
+            <div class="panel-heading"><div><span class="step">01</span><h3>Your household</h3></div><span class="panel-icon">◷</span></div>
+            <p class="hint">Start with the first person. All timeline ages refer to them. A planning horizon is not a prediction of how long anyone will live.</p>
+            <div class="fields three">
+              <label>First person's current age<input id="age" type="number" min="18" max="119" step="1"></label>
+              <label>Plan through first person's age<input id="horizon" type="number" min="19" max="120" step="1"></label>
+              <label>First person's annual salary <span class="muted">(before tax)</span><div class="input-prefix"><span>$</span><input id="salary" type="number" min="0" step="1000"></div></label>
+            </div>
+            <label>First person's hypothetical age at death <span class="muted">(optional; leave blank to omit)</span><input id="deathAge" type="number" min="19" max="120" step="1"></label>
+            <p class="hint">A death age is a scenario assumption, not a prediction. Household spending and housing stay unchanged for a survivor.</p>
+            <label class="checkbox-label"><input id="partner-enabled" type="checkbox"> Include a second person</label>
+            <div id="partner-fields" class="fields two" hidden>
+              <label>Second person's current age<input id="partner-age" type="number" min="18" max="119" step="1"></label>
+              <label>Second person's hypothetical age at death <span class="muted">(optional)</span><input id="partner-deathAge" type="number" min="19" max="120" step="1"></label>
+              <label>Second person's annual salary ($)<input id="partner-salary" type="number" min="0" step="1000"></label>
+            </div>
+            <p class="hint">The first person's retirement starts household retirement spending. The second person's salary is used only for their match; their contributions can continue until their own retirement age. Employment income is not otherwise modeled.</p>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading"><div><span class="step">02</span><h3>What you own</h3></div><button id="add-asset" class="add" type="button">+ Add asset</button></div>
+            <p class="hint">Choose traditional or Roth for each retirement account; its name does not determine tax treatment. Only investable assets fund retirement spending, in the order listed. Roth withdrawals are assumed qualified; taxes on brokerage gains and other non-retirement assets are not modeled. Ownership and account access restrictions are not modeled.</p>
+            <div id="assets" class="entries"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading"><div><span class="step">03</span><h3>What you owe</h3></div><button id="add-debt" class="add" type="button">+ Add debt</button></div>
+            <p class="hint">Monthly payments are added to retirement spending until the balance is paid off.</p>
+            <div id="debts" class="entries"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading"><div><span class="step">04</span><h3>Household savings</h3></div><span class="panel-icon">↗</span></div>
+            <p class="hint">Set each person's contributions and employer match here. Both go into the selected destination and receive its tax treatment; actual employer matches may be traditional even when your own contributions are Roth. Contributions stop at each person's retirement.</p>
+            <h4 class="savings-heading">First person</h4>
+            <div class="fields two">
+              <label>First person's monthly contribution<div class="input-prefix"><span>$</span><input id="contribution" type="number" min="0" step="50"></div></label>
+              <label>First person's contribution destination<select id="destination"></select></label>
+              <label>First person's employer match rate <span class="muted">(% of their contribution)</span><div class="input-suffix"><input id="matchRate" type="number" min="0" max="1000" step="1"><span>%</span></div></label>
+              <label>First person's match eligible up to <span class="muted">(% of their salary)</span><div class="input-suffix"><input id="matchLimit" type="number" min="0" max="100" step="0.5"><span>%</span></div></label>
+            </div>
+            <div class="inline-note" id="match-summary"></div>
+            <div id="partner-savings" hidden>
+              <h4 class="savings-heading">Second person</h4>
+              <div class="fields two">
+                <label>Second person's monthly contribution ($)<input id="partner-contribution" type="number" min="0" step="50"></label>
+                <label>Second person's contribution destination<select id="partner-destination"></select></label>
+                <label>Second person's employer match rate (% of their contribution)<input id="partner-matchRate" type="number" min="0" max="1000" step="1"></label>
+                <label>Second person's match eligible up to (% of their salary)<input id="partner-matchLimit" type="number" min="0" max="100" step="0.5"></label>
+              </div>
+              <div id="partner-match-summary" class="inline-note" aria-live="polite"></div>
+            </div>
+          </section>
+        </div>
+        <aside class="stack">
+          <section class="panel assumptions">
+            <div class="panel-heading"><div><span class="step">05</span><h3>Set your assumptions</h3></div><span class="panel-icon">⌁</span></div>
+            <p class="hint">No one can predict the market. Try different values to see what changes.</p>
+            <div class="fields">
+              <label>Other annual retirement spending <span class="muted">(today's dollars, excluding housing and debt payments)</span><div class="input-prefix"><span>$</span><input id="spending" type="number" min="0" step="1000"></div></label>
+              <label>Annual inflation<div class="input-suffix"><input id="inflation" type="number" min="-99" max="100" step="0.1"><span>%</span></div></label>
+              <label>Federal tax filing status<select id="taxStatus"><option value="single">Single</option><option value="joint">Married filing jointly</option></select><small>Used for every modeled retirement year, including after a death; change it to compare assumptions.</small></label>
+              <label>Withdrawal-rate benchmark<div class="input-suffix"><input id="withdrawalRate" type="number" min="0" max="100" step="0.1"><span>%</span></div><small>For comparison only; each scenario controls withdrawals.</small></label>
+              <label>Other taxable retirement income / year <span class="muted">(before tax, today's dollars; excluding Social Security)</span><div class="input-prefix"><span>$</span><input id="otherIncome" type="number" min="0" step="1000"></div></label>
+              <label>Other income starts at age<input id="otherIncomeAge" type="number" min="18" max="120" step="1"></label>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-heading"><div><span class="step">06</span><h3>Housing over time</h3></div><button id="add-housing-change" class="add" type="button">+ Add change</button></div>
+            <p class="hint">Set a starting annual cost, then add changes by age—for example, a lower cost after downsizing. Each amount applies from that age until the next change, across all scenarios.</p>
+            <label>Starting annual housing cost <span class="muted">(today's dollars)</span><div class="input-prefix"><span>$</span><input id="housing" type="number" min="0" step="1000"></div></label>
+            <p class="hint">Include rent, property taxes, insurance, and maintenance as appropriate. Exclude mortgage payments already entered as debt. All amounts are in today's dollars and grow with inflation. Housing costs are included only during retirement; selling or buying a home is not modeled.</p>
+            <div id="housing-changes" class="entries"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-heading"><div><span class="step">07</span><h3>Annual investment returns</h3></div><button id="add-return-change" class="add" type="button">+ Add return change</button></div>
+            <p class="hint">Each asset uses the annual growth rate entered above until you add a change here. A change replaces those rates for <strong>all investable assets</strong> from the first person's chosen age until the next change; property and other non-investable assets keep their own rates. For example, enter 5% at age 65 and 3% at 75 to use 5% every year from 65 through 74, then 3%. Add a change for each age to model different yearly returns. Rates can range from -100% to 100%.</p>
+            <div id="return-changes" class="entries"></div>
+          </section>
+          <section class="side-card"><div class="side-asterisk">✳</div><h3>Progress, not perfection.</h3><p>This is a starting point, not a crystal ball. A few small adjustments can open up a whole new picture.</p><a href="#how-it-works">Understand the assumptions →</a></section>
+        </aside>
+      </div>
+    </section>
+
+    <section id="scenarios" class="section scenario-section">
+      <div class="section-heading"><div><div class="eyebrow">02 / EXPLORE THE POSSIBILITIES</div><h2>There is more than one way there.</h2><p>Compare retirement ages, part-time income, and withdrawal strategies. The initial withdrawal rate applies only to the initial portfolio % strategy.</p></div><button id="add-scenario" class="button outline" type="button">+ Add scenario</button></div>
+      <div id="scenario-cards" class="scenario-grid"></div>
+      <div id="scenario-results" aria-live="polite"></div>
+      <div class="panel">
+        <div class="panel-heading"><div><span class="step">↗</span><h3>Investment paths</h3></div></div>
+        <p class="hint">Investable assets at the end of each year, in future dollars. Lines share the first person's age; returns are assumptions, not predictions.</p>
+        <div id="projection-chart"></div>
+        <h3>Retirement cash flows</h3>
+        <p class="hint">Selected scenario: annual Social Security, housing expense, gross withdrawals, and estimated federal tax in future dollars. Before household retirement these are zero. See the table for exact values.</p>
+        <div id="cashflow-chart"></div>
+      </div>
+      <div class="panel ledger">
+        <div class="panel-heading"><div><span class="step">↗</span><h3>Year-by-year projection</h3></div><label class="ledger-select">View scenario <select id="ledger-scenario"></select></label><button id="export-results" class="button outline" type="button">Print or save PDF</button></div>
+        <p class="hint">Annual values are future dollars. Gross withdrawals are amounts actually taken; the percentage strategy's target may be higher if assets run out. The funding gap includes any unpaid spending and estimated federal tax. Remaining years are a planning horizon, not actuarial life expectancy.</p>
+        <p class="hint">To save all scenarios, select <strong>Print or save PDF</strong>, then choose <strong>Save as PDF</strong> or <strong>Microsoft Print to PDF</strong> in your browser's print dialog. If the dialog does not open in an embedded preview, open this file in a browser and enter your plan there; inputs do not transfer between tabs. The report contains financial information; store and share it carefully.</p>
+        <div class="table-wrap"><table><thead><tr><th>Age</th><th>Years left in plan</th><th>Investable start</th><th>Investment growth</th><th>Contributions + match</th><th>Social Security</th><th>Housing in retirement</th><th>Debt paid</th><th>Gross withdrawals</th><th>Estimated federal tax</th><th>Funding gap</th><th>Investable end</th><th>Debt end</th></tr></thead><tbody id="ledger-body"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="section insights-section">
+      <div class="section-heading"><div><div class="eyebrow">03 / INSIGHTS FOR YOUR PLAN</div><h2>Turn your numbers into possibilities.</h2><p id="insights-context">Insights update as you edit your plan or change the scenario selected in the projection above.</p><p>These are locally calculated, rule-based illustrations—not AI-generated or personalized advice.</p></div></div>
+      <div id="insights" class="insights" aria-live="polite"></div>
+      <p class="disclaimer"><strong>Educational use only.</strong> This is not individualized financial, investment, tax, or legal advice. Federal taxes are simplified estimates, not tax returns; state taxes, investment gains, penalties, fees, RMDs, contribution limits, and many other factors are omitted. Consult a qualified professional.</p>
+    </section>
+
+    <section id="how-it-works" class="section methodology">
+      <div><div class="eyebrow">THE FINE PRINT, MADE SIMPLE</div><h2>Know what is behind the numbers.</h2></div>
+      <div><p>Each asset grows at its own annual rate until a scheduled return begins. Each scheduled rate replaces the individual rates of all investable assets until the next change. Non-investable assets always use their own rates. Contributions and employer match are added before each person's retirement; salary and contribution amounts stay fixed. Household retirement spending begins when the first person retires or reaches their hypothetical death age. The second person's salary is used only to calculate their match; salary is not otherwise included in cash flow. Social Security and other retirement income received before household retirement are not saved or modeled.</p><p>Social Security amounts are your estimates at the selected claiming ages, not calculated benefits; the app does not apply early-claim reductions, delayed credits, the earnings test, spousal eligibility, or survivor rules. If a death age is provided, the survivor's entered total monthly benefit replaces both individual benefits immediately at that age, even before a claim age. Confirm amounts and timing with SSA. All entered benefits are today's dollars, inflated annually. Household living costs, housing, debts, and other income do not automatically change for a survivor. After the last death, cash flows cease, investments continue growing and debts stay outstanding; this is not an estate projection.</p><p>In retirement, other spending, housing costs, and income rise with inflation. Housing changes replace the previous annual amount starting at the specified age and use today's dollars. The expense strategy withdraws enough to cover spending, debt payments, and estimated federal income tax after income, if assets suffice. The initial portfolio % strategy withdraws a gross percentage of investments at the start of retirement, increasing that dollar amount with inflation each year. The funding gap is the amount by which spending plus estimated taxes exceeds income and actual withdrawals. Extra withdrawals and income are not saved.</p><p>Federal income tax uses <a href="https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill" target="_blank" rel="noopener noreferrer">2026 federal ordinary brackets and standard deductions</a> as an illustrative historical baseline, inflated from the start of the plan at your chosen inflation rate—not automatically updated law. Traditional IRA and 401(k) withdrawals, part-time income, and other retirement income are fully taxable ordinary income. Qualified Roth withdrawals are assumed tax-free; qualification, early-withdrawal penalties, basis, conversions, RMDs, payroll and state taxes, capital gains, other deductions and credits are not modeled. The standard <a href="https://www.irs.gov/taxtopics/tc423" target="_blank" rel="noopener noreferrer">Social Security taxable-benefit formula</a> uses modeled ordinary income plus half of benefits and fixed statutory thresholds. Filing status does not automatically change after death. Taxes before retirement are not modeled. These approximations can materially understate or overstate taxes.</p><p>Withdrawals occur after annual growth, drawing investable assets in the order listed. Debt interest and payments are calculated monthly; unpaid interest increases the balance. Non-investable assets are not sold or used for spending; housing changes do not model home sales, purchases, moving costs, or mortgage changes. The benchmark compares the first year's gross withdrawal with investable assets at the start of retirement; it does not set spending. The projection uses a fixed planning age, not an actuarial life table, and does not model death probabilities. For actuarial reference, see the <a href="https://www.ssa.gov/oact/STATS/table4c6.html" target="_blank" rel="noopener noreferrer">Social Security Administration life table</a>. Results are deterministic illustrations, not guarantees.</p></div>
+    </section>
+  </main>
+  <footer><span class="brand-footer">horizon<span>✳</span></span><span>Made for the life you want to live.</span><span>PRIVATE BY DESIGN · NO ACCOUNT NEEDED</span></footer>
+  <div id="print-report" class="print-report"></div>
+</body>
+</html>
