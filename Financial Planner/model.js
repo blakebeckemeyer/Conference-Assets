@@ -23,6 +23,34 @@
     return { balance, paid, negativeAmortization };
   }
 
+  // 2026 ordinary income brackets and base standard deductions: IRS Rev. Proc. 2025-32.
+  const federal2026 = {
+    single: { deduction: 16100, brackets: [0, 12400, 50400, 105700, 201775, 256225, 640600], socialSecurity: [25000, 34000] },
+    joint: { deduction: 32200, brackets: [0, 24800, 100800, 211400, 403550, 512450, 768700], socialSecurity: [32000, 44000] }
+  };
+  const rates = [0.10, 0.12, 0.22, 0.24, 0.32, 0.35, 0.37];
+
+  function federalIncomeTax(status, ordinaryIncome, benefits, inflationFactor) {
+    if (status === 'none') return 0;
+    const table = federal2026[status];
+    if (!table) throw new Error('Unsupported federal filing status');
+    const [base, upper] = table.socialSecurity;
+    const combined = ordinaryIncome + benefits / 2;
+    const taxableBenefits = combined <= base ? 0 : combined <= upper
+      ? Math.min(benefits * 0.5, (combined - base) * 0.5)
+      : Math.min(benefits * 0.85, (combined - upper) * 0.85 + Math.min(benefits * 0.5, (upper - base) * 0.5));
+    const taxableIncome = Math.max(0, ordinaryIncome + taxableBenefits - table.deduction * inflationFactor);
+    return rates.reduce((total, rate, index) => {
+      const lower = table.brackets[index] * inflationFactor;
+      const upperLimit = index + 1 < table.brackets.length ? table.brackets[index + 1] * inflationFactor : Infinity;
+      return total + Math.max(0, Math.min(taxableIncome, upperLimit) - lower) * rate;
+    }, 0);
+  }
+
+  function isTraditional(asset) {
+    return asset.type === 'Traditional IRA' || asset.type === 'Traditional 401(k)';
+  }
+
   function project(plan, scenario) {
     const assets = plan.assets.map(asset => ({ ...asset }));
     const debts = plan.debts.map(debt => ({ ...debt }));
@@ -91,30 +119,58 @@
           socialSecurity = ss.partnerSurvivorMonthly * 12 * inflationFactor;
         }
       }
-      const spendingNeed = retired && householdAlive ? Math.max(0, plan.spending * inflationFactor + housing + debtPaid - partTime - otherIncome - socialSecurity) : 0;
+      const expenses = retired && householdAlive ? plan.spending * inflationFactor + housing + debtPaid : 0;
+      const income = partTime + otherIncome + socialSecurity;
+      const ordinaryIncome = partTime + otherIncome;
+      const taxStatus = plan.taxStatus;
+      const taxFor = traditional => federalIncomeTax(taxStatus, ordinaryIncome + traditional, socialSecurity, inflationFactor);
       if (retired && firstRetirement === null) firstRetirement = { age, start };
-      const needed = !retired || !householdAlive ? 0 : scenario.strategy === 'rate'
+      const rateTarget = !retired || !householdAlive ? 0 : scenario.strategy === 'rate'
         ? firstRetirement.start * scenario.rate / 100 * Math.pow(1 + plan.inflation / 100, age - firstRetirement.age)
-        : spendingNeed;
-      if (retired && firstRetirement.needed === undefined) firstRetirement.needed = needed;
-      let remaining = needed;
+        : 0;
+      let grossWithdrawal = 0;
+      let traditionalWithdrawal = 0;
+      let remainingTarget = rateTarget;
       for (const asset of assets) {
-        if (!asset.investable) continue;
-        const withdrawn = Math.min(asset.balance, remaining);
+        if (!asset.investable || !retired || !householdAlive) continue;
+        let withdrawn;
+        if (scenario.strategy === 'rate') {
+          withdrawn = Math.min(asset.balance, remainingTarget);
+          remainingTarget -= withdrawn;
+        } else {
+          const gapAfter = amount => expenses - (income + grossWithdrawal + amount - taxFor(traditionalWithdrawal + (isTraditional(asset) ? amount : 0)));
+          if (gapAfter(0) <= 0) break;
+          if (!isTraditional(asset) || taxStatus === 'none') withdrawn = Math.min(asset.balance, gapAfter(0));
+          else if (gapAfter(asset.balance) > 0) withdrawn = asset.balance;
+          else {
+            let low = 0, high = asset.balance;
+            for (let i = 0; i < 60; i++) {
+              const mid = (low + high) / 2;
+              if (gapAfter(mid) > 0) low = mid;
+              else high = mid;
+            }
+            withdrawn = high;
+          }
+        }
         asset.balance -= withdrawn;
-        remaining -= withdrawn;
+        grossWithdrawal += withdrawn;
+        if (isTraditional(asset)) traditionalWithdrawal += withdrawn;
       }
-      if (remaining > 0.005 && firstShortfallAge === null) firstShortfallAge = age;
-      const spendingGap = Math.max(0, spendingNeed - (needed - remaining));
+      const federalTax = retired && householdAlive ? taxFor(traditionalWithdrawal) : 0;
+      const spendingGap = Math.max(0, expenses - (income + grossWithdrawal - federalTax));
+      const shortfall = scenario.strategy === 'rate' ? remainingTarget : 0;
+      const needed = scenario.strategy === 'rate' ? rateTarget : grossWithdrawal;
+      if (retired && firstRetirement.needed === undefined) firstRetirement.needed = needed;
+      if (shortfall > 0.005 && firstShortfallAge === null) firstShortfallAge = age;
       if (spendingGap > 0.005 && firstSpendingGapAge === null) firstSpendingGapAge = age;
       rows.push({
-        age, yearsLeft: plan.horizon - age, start, contribution, investmentGrowth, socialSecurity, housing, debtPaid, needed, spendingGap,
+        age, yearsLeft: plan.horizon - age, start, contribution, investmentGrowth, socialSecurity, housing, debtPaid, needed, grossWithdrawal, traditionalWithdrawal, federalTax, spendingGap,
         end: assets.filter(a => a.investable).reduce((sum, a) => sum + a.balance, 0),
-        debtEnd: debts.reduce((sum, d) => sum + d.balance, 0), shortfall: remaining
+        debtEnd: debts.reduce((sum, d) => sum + d.balance, 0), shortfall
       });
     }
     return { rows, firstShortfallAge, firstSpendingGapAge, firstRetirement, negativeAmortization };
   }
 
-  return { matchAnnual, debtYear, project };
+  return { matchAnnual, debtYear, federalIncomeTax, project };
 });

@@ -8,7 +8,7 @@
   const preciseDollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const money = value => dollars.format(value);
   const finalBalance = result => result.rows[result.rows.length - 1].end;
-  const gap = result => result.firstSpendingGapAge === null ? 'no spending gap through the planning horizon' : `a first spending gap at age ${result.firstSpendingGapAge}`;
+  const gap = result => result.firstSpendingGapAge === null ? 'no funding gap through the planning horizon' : `a first funding gap at age ${result.firstSpendingGapAge}`;
 
   function build(plan, selected, projections) {
     const { scenario, result } = selected;
@@ -16,11 +16,11 @@
     const add = (key, category, title, body) => insights.push({ key, category, title, body });
     const firstGap = result.rows.find(row => row.spendingGap > 0.005);
     if (firstGap) {
-      add('gap', 'SPENDING PLAN', `A spending gap appears at age ${firstGap.age}`,
-        `In the selected scenario, the gap is ${money(firstGap.spendingGap)} in that year's dollars after modeled income and withdrawals. ${scenario.strategy === 'rate' ? 'A percentage-based withdrawal target can leave a gap even when investments remain.' : 'The model cannot fund the entire expense-based withdrawal from investable assets.'} Explore the effect of part-time income, a later retirement, or lower spending; the model does not calculate taxes or Social Security eligibility or benefit amounts.`);
+      add('gap', 'SPENDING PLAN', `A funding gap appears at age ${firstGap.age}`,
+        `In the selected scenario, spending and estimated federal taxes exceed modeled income and withdrawals by ${money(firstGap.spendingGap)} in that year's dollars. ${scenario.strategy === 'rate' ? 'A percentage-based withdrawal target can leave a gap even when investments remain.' : 'The model cannot fund the entire amount from investable assets.'} Explore part-time income, a later retirement, or lower spending. The federal estimate is incomplete and Social Security benefit amounts and eligibility are not calculated.`);
     } else {
       add('gap', 'SPENDING PLAN', 'Expenses are covered in this illustration',
-        `The selected scenario shows no spending gap during modeled years through age ${plan.horizon}, with ${money(finalBalance(result))} of modeled investable assets remaining in future dollars. No spending is modeled after the last hypothetical death, if entered. This is not a guarantee: the assumed returns omit unentered market volatility, taxes, and unexpected expenses. Use the stress test below to explore a less favorable assumption.`);
+        `The selected scenario shows no funding gap during modeled years through age ${plan.horizon}, with ${money(finalBalance(result))} of modeled investable assets remaining in future dollars. No spending is modeled after the last hypothetical death, if entered. This is not a guarantee: the assumptions omit unentered market volatility, many taxes, and unexpected expenses. Use the stress test below to explore a less favorable assumption.`);
     }
 
     if (plan.assets.some(asset => asset.investable && asset.balance > 0) || plan.contribution > 0) {
@@ -66,7 +66,7 @@
       const retirementRow = result.rows.find(row => row.age === retirementStart);
       const bridgeEnd = Math.min(plan.otherIncomeAge, plan.horizon);
       add('bridge', 'RETIREMENT INCOME', 'Plan for the income bridge',
-        `Your other retirement income is set to start at age ${plan.otherIncomeAge}. The plan models ${bridgeEnd - retirementStart} years from retirement at age ${retirementStart} until that income begins or the plan ends at age ${plan.horizon}, whichever comes first. The first modeled withdrawal target is ${money(retirementRow.needed)} in future dollars. Explore how part-time income, cash reserves, or retirement timing could cover that bridge; eligibility and changes to benefit start dates are not modeled.`);
+        `Your other retirement income is set to start at age ${plan.otherIncomeAge}. The plan models ${bridgeEnd - retirementStart} years from retirement at age ${retirementStart} until that income begins or the plan ends at age ${plan.horizon}, whichever comes first. The first modeled gross withdrawal is ${money(retirementRow.grossWithdrawal)} in future dollars. Explore how part-time income, cash reserves, or retirement timing could cover that bridge; eligibility and changes to benefit start dates are not modeled.`);
     }
 
     const other = projections.find(item => item.scenario.id !== scenario.id);
@@ -88,12 +88,12 @@
         `For "${growingDebt.name || 'Unnamed debt'}", the first month's estimated interest is ${preciseDollars.format(growingDebt.balance * growingDebt.rate / 100 / 12)}, above the ${preciseDollars.format(growingDebt.payment)} payment. The modeled balance grows while this continues. Review the loan terms and consider testing a higher payment; the model does not account for fees or changing rates.`);
     }
 
-    if (plan.assets.some(asset => (asset.type === 'IRA' || asset.type === '401(k)') && asset.balance > 0)) {
+    if (plan.assets.some(asset => ['Traditional IRA', 'Traditional 401(k)', 'Roth IRA', 'Roth 401(k)'].includes(asset.type) && asset.balance > 0)) {
       const window = plan.otherIncome > 0 && plan.otherIncomeAge > retirementStart
         ? ` Your plan has ${Math.min(plan.otherIncomeAge, plan.horizon) - retirementStart} modeled years between age ${retirementStart} and the start of other retirement income or the planning horizon, whichever comes first; that period may be worth discussing for conversion timing, but it does not establish a lower tax bracket.`
         : '';
       add('tax', 'TAX PLANNING', 'Explore conversion and distribution timing',
-        `Your inputs include an IRA or 401(k), but do not distinguish traditional from Roth balances, track cost basis, or model taxes.${window} Before considering a Roth conversion or backdoor Roth contribution, discuss your tax bracket, eligibility, reporting, and the IRA pro-rata rule with a tax professional. Required minimum distributions may apply to some accounts; their timing and exceptions depend on the account and current law. No conversion or RMD is calculated here.`);
+        `In the first modeled retirement year, gross withdrawals are ${money(result.rows.find(row => row.age === result.firstRetirement.age).grossWithdrawal)}, including ${money(result.rows.find(row => row.age === result.firstRetirement.age).traditionalWithdrawal)} from traditional accounts, and estimated federal tax is ${money(result.rows.find(row => row.age === result.firstRetirement.age).federalTax)} in future dollars. The estimate assumes Roth withdrawals are qualified and excludes basis, gains, penalties, and many other taxes.${window} Before considering a Roth conversion or backdoor Roth contribution, discuss your tax bracket, eligibility, reporting, and the IRA pro-rata rule with a tax professional. Required minimum distributions may apply; no conversion or RMD is calculated here.`);
     }
     return insights;
   }

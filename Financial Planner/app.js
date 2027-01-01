@@ -21,11 +21,11 @@
     const investment = id();
     return {
       age: 40, horizon: 95, salary: 95000, contribution: 800, matchRate: 100, matchLimit: 4,
-      spending: 48000, housing: 17000, housingChanges: [], returnChanges: [], deathAge: null, partner: null, inflation: 2.5, withdrawalRate: 4, otherIncome: 24000, otherIncomeAge: 67,
+      spending: 48000, housing: 17000, housingChanges: [], returnChanges: [], deathAge: null, partner: null, inflation: 2.5, withdrawalRate: 4, otherIncome: 24000, otherIncomeAge: 67, taxStatus: 'single',
       destination: investment,
       assets: [
-        { id: investment, name: '401(k)', type: '401(k)', balance: 180000, rate: 6, investable: true },
-        { id: id(), name: 'Roth IRA', type: 'IRA', balance: 60000, rate: 6, investable: true },
+        { id: investment, name: '401(k)', type: 'Traditional 401(k)', balance: 180000, rate: 6, investable: true },
+        { id: id(), name: 'Roth IRA', type: 'Roth IRA', balance: 60000, rate: 6, investable: true },
         { id: id(), name: 'Home', type: 'Real estate', balance: 350000, rate: 2, investable: false }
       ],
       debts: [{ id: id(), name: 'Mortgage', balance: 220000, rate: 5, payment: 1500 }],
@@ -52,7 +52,7 @@
       <div class="entry">
         <div class="entry-top"><input aria-label="Asset name" data-collection="assets" data-id="${asset.id}" data-key="name" value="${escapeHtml(asset.name)}"><button class="remove" data-remove="assets" data-id="${asset.id}" type="button">Remove</button></div>
         <div class="fields four">
-          <label>Type<select data-collection="assets" data-id="${asset.id}" data-key="type">${['401(k)', 'IRA', 'Brokerage', 'Cash', 'Real estate', 'Other'].map(type => `<option${asset.type === type ? ' selected' : ''}>${type}</option>`).join('')}</select></label>
+          <label>Type<select data-collection="assets" data-id="${asset.id}" data-key="type">${['Traditional IRA', 'Roth IRA', 'Traditional 401(k)', 'Roth 401(k)', 'Brokerage', 'Cash', 'Real estate', 'Other'].map(type => `<option${asset.type === type ? ' selected' : ''}>${type}</option>`).join('')}</select></label>
           ${field('assets', asset, 'balance', 'Current value ($)', { numeric: true, min: 0 })}
           ${field('assets', asset, 'rate', 'Annual growth (%)', { numeric: true, min: -99, max: 100, step: 0.1 })}
           <label>Use for spending<select data-collection="assets" data-id="${asset.id}" data-key="investable"><option value="true"${asset.investable ? ' selected' : ''}>Investable</option><option value="false"${!asset.investable ? ' selected' : ''}>Not investable</option></select></label>
@@ -87,7 +87,7 @@
         <div class="entry-top"><input aria-label="Scenario ${index + 1} name" data-collection="scenarios" data-id="${scenario.id}" data-key="name" value="${escapeHtml(scenario.name)}">${plan.scenarios.length > 1 ? `<button class="remove" data-remove="scenarios" data-id="${scenario.id}" type="button">Remove</button>` : ''}</div>
         <div class="fields">
           ${field('scenarios', scenario, 'retireAge', 'First person retires at age', { numeric: true, min: 18, max: 119 })}
-          ${field('scenarios', scenario, 'partTimeIncome', 'Part-time income / year ($)', { numeric: true, min: 0 })}
+          ${field('scenarios', scenario, 'partTimeIncome', 'Part-time income / year before tax ($)', { numeric: true, min: 0 })}
           ${field('scenarios', scenario, 'partTimeEnd', 'Part-time ends at age', { numeric: true, min: 18, max: 120 })}
           <label>Withdrawal strategy<select data-collection="scenarios" data-id="${scenario.id}" data-key="strategy"><option value="expenses"${scenario.strategy === 'expenses' ? ' selected' : ''}>Cover expenses</option><option value="rate"${scenario.strategy === 'rate' ? ' selected' : ''}>Initial portfolio %</option></select></label>
           ${field('scenarios', scenario, 'rate', 'Initial withdrawal rate (%)', { numeric: true, min: 0, max: 100, step: 0.1 })}
@@ -141,6 +141,7 @@
     check(within(plan.salary, 0, 1e12) && within(plan.contribution, 0, 1e12) && within(plan.spending, 0, 1e12) && within(plan.housing, 0, 1e12) && within(plan.otherIncome, 0, 1e12), 'Salary, contributions, spending, housing, and income must be between $0 and $1 trillion.');
     check(within(plan.inflation, -99, 100) && within(plan.withdrawalRate, 0, 100) && within(plan.matchRate, 0, 1000) && within(plan.matchLimit, 0, 100), 'Check your inflation, withdrawal, and match percentages.');
     check(age(plan.otherIncomeAge, 18, 120), 'Other income start age must be a whole number from 18 to 120.');
+    check(['single', 'joint'].includes(plan.taxStatus), 'Choose a federal filing status.');
     check(plan.assets.every(a => within(a.balance, 0, 1e12) && within(a.rate, -99, 100)), 'Asset balances must be between $0 and $1 trillion and growth rates between -99% and 100%.');
     check(plan.debts.every(d => within(d.balance, 0, 1e12) && within(d.payment, 0, 1e12) && within(d.rate, 0, 100)), 'Debt balances and payments must be between $0 and $1 trillion, with interest rates between 0% and 100%.');
     check(plan.housingChanges.every(change => age(change.age, 18, 119) && within(change.amount, 0, 1e12)), 'Housing changes need a whole-number starting age from 18 to 119 and an annual cost between $0 and $1 trillion.');
@@ -176,7 +177,8 @@
     const series = [
       { name: 'Social Security', key: 'socialSecurity', color: '#355d43' },
       { name: 'Housing', key: 'housing', color: '#bd744a' },
-      { name: 'Withdrawal target', key: 'needed', color: '#526e9e' }
+      { name: 'Gross withdrawals', key: 'grossWithdrawal', color: '#526e9e' },
+      { name: 'Estimated federal tax', key: 'federalTax', color: '#945e7d' }
     ];
     const rows = selected.result.rows;
     const max = Math.max(1, ...rows.flatMap(row => series.map(item => row[item.key])));
@@ -186,7 +188,7 @@
       return rows.length === 1 ? `<circle cx="${left}" cy="${(bottom - rows[0][item.key] / max * (bottom - top)).toFixed(1)}" r="3" fill="${item.color}"/>` : `<polyline points="${points}" fill="none" stroke="${item.color}" stroke-width="2.5"/>`;
     }).join('');
     const legend = series.map(item => `<li><span style="color:${item.color}">●</span> ${item.name}</li>`).join('');
-    return `<svg class="projection-svg" viewBox="0 0 760 235" role="img" aria-label="Annual Social Security, housing, and withdrawal target for the selected scenario. Exact values are in the annual table."><line x1="${left}" x2="${right}" y1="${bottom}" y2="${bottom}" stroke="#9ba99a"/><line x1="${left}" x2="${right}" y1="${top}" y2="${top}" stroke="#dfe5da"/><text x="${left - 8}" y="${top + 4}" text-anchor="end">${escapeHtml(formatMoney(max))}</text><text x="${left - 8}" y="${bottom}" text-anchor="end">$0</text>${paths}<text x="${left}" y="222">Age ${plan.age}</text><text x="${right}" y="222" text-anchor="end">Age ${plan.horizon - 1}</text></svg><ul class="chart-legend">${legend}</ul>`;
+    return `<svg class="projection-svg" viewBox="0 0 760 235" role="img" aria-label="Annual Social Security, housing, gross withdrawals, and estimated federal tax for the selected scenario. Exact values are in the annual table."><line x1="${left}" x2="${right}" y1="${bottom}" y2="${bottom}" stroke="#9ba99a"/><line x1="${left}" x2="${right}" y1="${top}" y2="${top}" stroke="#dfe5da"/><text x="${left - 8}" y="${top + 4}" text-anchor="end">${escapeHtml(formatMoney(max))}</text><text x="${left - 8}" y="${bottom}" text-anchor="end">$0</text>${paths}<text x="${left}" y="222">Age ${plan.age}</text><text x="${right}" y="222" text-anchor="end">Age ${plan.horizon - 1}</text></svg><ul class="chart-legend">${legend}</ul>`;
   }
 
   function renderPrintReport(projections, selected, insights) {
@@ -197,7 +199,7 @@
       <header class="report-header"><h1>Horizon retirement report</h1><p>Annual projections for all scenarios · Amounts in USD</p></header>
       <section>
         <h2>Planning assumptions</h2>
-        <p>First person's current age: ${plan.age} · Plan through first person's age: ${plan.horizon} · First person's annual salary: ${formatMoney(plan.salary)} · Inflation: ${plan.inflation}%</p>
+        <p>First person's current age: ${plan.age} · Plan through first person's age: ${plan.horizon} · First person's annual salary: ${formatMoney(plan.salary)} · Inflation: ${plan.inflation}% · Federal filing status: ${plan.taxStatus === 'joint' ? 'Married filing jointly' : 'Single'} (fixed throughout)</p>
         <p>First person's hypothetical death age: ${plan.deathAge ?? 'Not modeled'}${plan.partner ? ` · Second person's current age: ${plan.partner.age} · Hypothetical death age: ${plan.partner.deathAge ?? 'Not modeled'} · Salary: ${formatMoney(plan.partner.salary)} · Monthly contribution: ${formatMoney(plan.partner.contribution)} · Match: ${plan.partner.matchRate}% up to ${plan.partner.matchLimit}% of salary · Destination: ${escapeHtml(plan.assets.find(a => a.id === plan.partner.destination)?.name || 'None')}` : ''}</p>
         <p>Other annual retirement spending: ${formatMoney(plan.spending)} · Starting annual housing: ${formatMoney(plan.housing)} · Other retirement income: ${formatMoney(plan.otherIncome)} per year starting at age ${plan.otherIncomeAge}. These amounts are in today's dollars.</p>
         <p>First person's monthly contribution: ${formatMoney(plan.contribution)} · Destination: ${escapeHtml(destination ? destination.name || 'Unnamed asset' : 'None')} · First person's employer match: ${plan.matchRate}% up to ${plan.matchLimit}% of their salary · Withdrawal benchmark: ${plan.withdrawalRate}%</p>
@@ -206,7 +208,7 @@
         <h3>Assets</h3><ul>${items(plan.assets, asset => `<li>${escapeHtml(asset.name || 'Unnamed asset')} (${escapeHtml(asset.type)}): ${formatMoney(asset.balance)}, ${asset.rate}% annual growth, ${asset.investable ? 'investable' : 'not investable'}</li>`)}</ul>
         <h3>Debts</h3><ul>${items(plan.debts, debt => `<li>${escapeHtml(debt.name || 'Unnamed debt')}: ${formatMoney(debt.balance)}, ${debt.rate}% annual interest, ${formatMoney(debt.payment)} monthly payment</li>`)}</ul>
       </section>
-      <section class="report-method"><h2>Important context</h2><p>Educational illustration only, not individualized financial, tax, investment, or legal advice. Returns and inflation are assumptions, not guarantees. Taxes, fees, contribution limits, RMDs, and housing transactions are not modeled. Housing and income are inflation-adjusted in retirement; mortgage payments are modeled separately. The planning horizon is not a life expectancy estimate. Consult a qualified professional.</p><p>Withdrawals occur after annual growth, in the asset order listed. The expense strategy withdraws the shortfall after income; the initial portfolio percentage strategy withdraws its initial percentage of retirement assets, adjusted for inflation. Excess income and withdrawals are not saved. Debt interest and payments are calculated monthly. Household spending begins at first person's retirement or death. The second person's salary is only used for match, not household cash flow. Social Security and survivor benefits are user estimates, not calculated eligibility or benefits; survivor estimates replace both benefits immediately after a modeled death. No cash flows are modeled after the last death; assets continue growing and debts remain outstanding, not an estate projection.</p></section>
+      <section class="report-method"><h2>Important context</h2><p>Educational illustration only, not individualized financial, tax, investment, or legal advice. Federal tax estimates use 2026 ordinary-income brackets and standard deductions as a historical baseline, inflated from the start of the plan at the assumed inflation rate, not automatically updated law. Traditional withdrawals, part-time income and other retirement income are fully taxable; Roth withdrawals are assumed qualified. Social Security is partially taxable based on modeled income and fixed statutory thresholds. Filing status does not change after a death. Taxes before retirement, state and payroll taxes, capital gains, basis, Roth qualification, early withdrawal penalties, conversions, RMDs, other deductions and credits are not modeled. Brokerage and other non-retirement withdrawals are assumed untaxed. Estimates may materially overstate or understate taxes; consult a qualified professional.</p><p>Withdrawals occur after annual growth, in the asset order listed. The expense strategy attempts to fund spending and estimated federal taxes after income; the initial portfolio percentage strategy withdraws a gross percentage of retirement assets, adjusted for inflation. Both contributions and employer match go into the selected destination and receive its tax treatment, which may not reflect actual plan rules. Excess income and withdrawals are not saved. Debt interest and payments are calculated monthly. Household spending begins at first person's retirement or death. The second person's salary is only used for match, not household cash flow. Social Security and survivor benefits are user estimates, not calculated eligibility or benefits; survivor estimates replace both benefits immediately after a modeled death. No cash flows are modeled after the last death; assets continue growing and debts remain outstanding, not an estate projection. Returns and inflation are assumptions, not guarantees; fees, contribution limits and housing transactions are omitted. The planning horizon is not a life expectancy estimate.</p></section>
       <section><h2>Insights for ${escapeHtml(selected.scenario.name || 'Unnamed scenario')}</h2><p>These are rule-based educational comparisons, not individualized advice.</p>${insights.map(item => `<h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.body)}</p>`).join('')}</section>
       <section><h2>Investment paths</h2>${chartMarkup(projections)}<h2>Retirement cash flows: ${escapeHtml(selected.scenario.name || 'Unnamed scenario')}</h2>${cashflowChart(selected)}</section>
       ${projections.map(({ scenario, result }) => {
@@ -216,9 +218,9 @@
           <h2>${escapeHtml(scenario.name || 'Unnamed scenario')}</h2>
           <p>Retirement age: ${scenario.retireAge} · Part-time income: ${formatMoney(scenario.partTimeIncome)} per year until age ${scenario.partTimeEnd} (today's dollars) · Strategy: ${strategy}</p>
           <p>Social Security (monthly estimates in today's dollars): first person ${formatMoney(scenario.primaryMonthly)} at age ${scenario.primaryClaimAge}${plan.partner ? ` · Second person ${formatMoney(scenario.partnerMonthly)} at age ${scenario.partnerClaimAge} · Second person retires at ${scenario.partnerRetireAge} · Total survivor benefit for first person ${formatMoney(scenario.primarySurvivorMonthly)}, for second person ${formatMoney(scenario.partnerSurvivorMonthly)}` : ''}.</p>
-          <p><strong>Investable assets at age ${plan.horizon}: ${formatMoney(final.end)}</strong> · ${result.firstShortfallAge === null ? 'No unfunded withdrawal target' : `First unfunded withdrawal target at age ${result.firstShortfallAge}`} · ${result.firstSpendingGapAge === null ? 'No spending gap' : `First spending gap at age ${result.firstSpendingGapAge}`}${result.negativeAmortization ? ' · Warning: a debt payment does not cover interest' : ''}</p>
-          <p>Annual values below are future dollars. Unfunded is the part of the target withdrawal not available from investments.</p>
-          <table><thead><tr><th>Age</th><th>Years left</th><th>Investable start</th><th>Growth</th><th>Contributions + match</th><th>Social Security</th><th>Housing</th><th>Debt paid</th><th>Withdrawal target</th><th>Unfunded</th><th>Spending gap</th><th>Investable end</th><th>Debt end</th></tr></thead><tbody>${result.rows.map(row => `<tr><td>${row.age}–${row.age + 1}</td><td>${row.yearsLeft}</td><td>${formatMoney(row.start)}</td><td>${formatMoney(row.investmentGrowth)}</td><td>${formatMoney(row.contribution)}</td><td>${formatMoney(row.socialSecurity)}</td><td>${formatMoney(row.housing)}</td><td>${formatMoney(row.debtPaid)}</td><td>${formatMoney(row.needed)}</td><td>${formatMoney(row.shortfall)}</td><td>${formatMoney(row.spendingGap)}</td><td>${formatMoney(row.end)}</td><td>${formatMoney(row.debtEnd)}</td></tr>`).join('')}</tbody></table>
+          <p><strong>Investable assets at age ${plan.horizon}: ${formatMoney(final.end)}</strong>${scenario.strategy === 'rate' ? ` · ${result.firstShortfallAge === null ? 'No unfunded withdrawal target' : `First unfunded withdrawal target at age ${result.firstShortfallAge}`}` : ''} · ${result.firstSpendingGapAge === null ? 'No funding gap' : `First funding gap at age ${result.firstSpendingGapAge}`}${result.negativeAmortization ? ' · Warning: a debt payment does not cover interest' : ''}</p>
+          <p>Annual values are future dollars. The unfunded target applies only to the percentage strategy; the funding gap includes any unpaid spending and estimated tax.</p>
+          <table><thead><tr><th>Age</th><th>Years left</th><th>Investable start</th><th>Growth</th><th>Contributions + match</th><th>Social Security</th><th>Housing</th><th>Debt paid</th><th>Gross withdrawals</th><th>Unfunded target</th><th>Federal tax</th><th>Funding gap</th><th>Investable end</th><th>Debt end</th></tr></thead><tbody>${result.rows.map(row => `<tr><td>${row.age}–${row.age + 1}</td><td>${row.yearsLeft}</td><td>${formatMoney(row.start)}</td><td>${formatMoney(row.investmentGrowth)}</td><td>${formatMoney(row.contribution)}</td><td>${formatMoney(row.socialSecurity)}</td><td>${formatMoney(row.housing)}</td><td>${formatMoney(row.debtPaid)}</td><td>${formatMoney(row.grossWithdrawal)}</td><td>${formatMoney(row.shortfall)}</td><td>${formatMoney(row.federalTax)}</td><td>${formatMoney(row.spendingGap)}</td><td>${formatMoney(row.end)}</td><td>${formatMoney(row.debtEnd)}</td></tr>`).join('')}</tbody></table>
         </section>`;
       }).join('')}`;
   }
@@ -263,15 +265,16 @@
       let benchmark = 'No retirement year within this projection.';
       if (retirement) {
         const ratio = retirement.start > 0 ? retirement.needed / retirement.start * 100 : null;
-        benchmark = ratio === null ? (retirement.needed > 0 ? 'No starting investments to fund the first withdrawal.' : 'No first-year withdrawal needed.') : `First-year withdrawal: ${ratio.toFixed(1)}% of starting investments (${plan.withdrawalRate}% benchmark).`;
+        benchmark = ratio === null ? (retirement.needed > 0 || result.rows.find(row => row.age === retirement.age).spendingGap > 0.005 ? 'No starting investments to fund the first year.' : 'No first-year withdrawal needed.') : `First-year gross withdrawal${scenario.strategy === 'rate' ? ' target' : ''}: ${ratio.toFixed(1)}% of starting investments (${plan.withdrawalRate}% benchmark).`;
       }
-      return `<article class="result-card"><h3>${escapeHtml(scenario.name || 'Unnamed scenario')}</h3><span>INVESTABLE AT AGE ${plan.horizon}</span><strong>${formatMoney(final.end)}</strong><p>${result.firstShortfallAge === null ? 'No unfunded withdrawal target in this illustration.' : `First unfunded withdrawal target at age ${result.firstShortfallAge}.`}</p><p>${result.firstSpendingGapAge === null ? 'Modeled spending covered throughout retirement.' : `First spending gap at age ${result.firstSpendingGapAge}.`}</p><p class="result-detail">${benchmark}</p>${result.negativeAmortization ? '<p>Warning: at least one debt payment does not cover interest; its balance grows.</p>' : ''}</article>`;
+      return `<article class="result-card"><h3>${escapeHtml(scenario.name || 'Unnamed scenario')}</h3><span>INVESTABLE AT AGE ${plan.horizon}</span><strong>${formatMoney(final.end)}</strong>${scenario.strategy === 'rate' ? `<p>${result.firstShortfallAge === null ? 'No unfunded withdrawal target in this illustration.' : `First unfunded withdrawal target at age ${result.firstShortfallAge}.`}</p>` : ''}<p>${result.firstSpendingGapAge === null ? 'Modeled spending and estimated taxes covered throughout retirement.' : `First funding gap at age ${result.firstSpendingGapAge}.`}</p><p class="result-detail">${benchmark}</p>${result.negativeAmortization ? '<p>Warning: at least one debt payment does not cover interest; its balance grows.</p>' : ''}</article>`;
     }).join('')}</div>`;
-    $('ledger-body').innerHTML = selected.result.rows.map(row => `<tr><td>${row.age}–${row.age + 1}</td><td>${row.yearsLeft}</td><td>${formatMoney(row.start)}</td><td>${formatMoney(row.investmentGrowth)}</td><td>${formatMoney(row.contribution)}</td><td>${formatMoney(row.socialSecurity)}</td><td>${formatMoney(row.housing)}</td><td>${formatMoney(row.debtPaid)}</td><td>${formatMoney(row.needed)}${row.shortfall > 0.005 ? ` <strong title="Unfunded amount">(${formatMoney(row.shortfall)} unfunded)</strong>` : ''}</td><td>${formatMoney(row.spendingGap)}</td><td>${formatMoney(row.end)}</td><td>${formatMoney(row.debtEnd)}</td></tr>`).join('');
+    $('ledger-body').innerHTML = selected.result.rows.map(row => `<tr><td>${row.age}–${row.age + 1}</td><td>${row.yearsLeft}</td><td>${formatMoney(row.start)}</td><td>${formatMoney(row.investmentGrowth)}</td><td>${formatMoney(row.contribution)}</td><td>${formatMoney(row.socialSecurity)}</td><td>${formatMoney(row.housing)}</td><td>${formatMoney(row.debtPaid)}</td><td>${formatMoney(row.grossWithdrawal)}${row.shortfall > 0.005 ? ` <strong title="Unfunded percentage target">(${formatMoney(row.shortfall)} of target unfunded)</strong>` : ''}</td><td>${formatMoney(row.federalTax)}</td><td>${formatMoney(row.spendingGap)}</td><td>${formatMoney(row.end)}</td><td>${formatMoney(row.debtEnd)}</td></tr>`).join('');
   }
 
   function load() {
     numberFields.forEach(key => { $(key).value = inputValue(plan[key]); });
+    $('taxStatus').value = plan.taxStatus;
     $('deathAge').value = plan.deathAge ?? '';
     $('partner-enabled').checked = Boolean(plan.partner);
     $('partner-fields').hidden = !plan.partner;
@@ -284,6 +287,7 @@
   document.addEventListener('input', event => {
     const target = event.target;
     if (numberFields.includes(target.id)) plan[target.id] = target.value === '' ? NaN : Number(target.value);
+    else if (target.id === 'taxStatus') plan.taxStatus = target.value;
     else if (target.id === 'deathAge') plan.deathAge = target.value === '' ? null : Number(target.value);
     else if (target.id === 'partner-enabled') {
       plan.partner = target.checked ? { age: plan.age, deathAge: null, salary: 0, contribution: 0, matchRate: 0, matchLimit: 0, destination: '' } : null;

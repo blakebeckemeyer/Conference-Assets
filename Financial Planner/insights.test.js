@@ -7,8 +7,8 @@ function setup(overrides = {}, scenarioOverrides = {}) {
   const plan = {
     age: 60, horizon: 70, salary: 100000, contribution: 100, matchRate: 50, matchLimit: 4,
     spending: 20000, housing: 10000, housingChanges: [], inflation: 0, withdrawalRate: 4,
-    otherIncome: 0, otherIncomeAge: 67, destination: 'a',
-    assets: [{ id: 'a', name: 'Retirement', type: 'IRA', balance: 100000, rate: 5, investable: true }],
+    otherIncome: 0, otherIncomeAge: 67, destination: 'a', taxStatus: 'none',
+    assets: [{ id: 'a', name: 'Retirement', type: 'Traditional IRA', balance: 100000, rate: 5, investable: true }],
     debts: [], ...overrides
   };
   const scenario = { id: 's', name: 'Base', retireAge: 62, partTimeIncome: 0, partTimeEnd: 62, strategy: 'expenses', rate: 4, ...scenarioOverrides };
@@ -66,12 +66,13 @@ test('housing comparison removes only the chosen change and reports the resultin
   assert.match(item(insights, 'housing').body, /Home sale proceeds/);
 });
 
-test('debt and tax insights use available inputs without inferring tax treatment', () => {
+test('debt and tax insights use modeled account treatment', () => {
   const { insights } = setup({ debts: [{ name: 'Loan', balance: 1000, rate: 12, payment: 5 }] });
   assert.match(item(insights, 'debt').body, /\$10\.00/);
   assert.match(item(insights, 'debt').body, /\$5\.00/);
-  assert.match(item(insights, 'tax').body, /do not distinguish traditional from Roth/);
-  assert.match(item(insights, 'tax').body, /No conversion or RMD is calculated/);
+  assert.match(item(insights, 'tax').body, /traditional accounts/);
+  assert.match(item(insights, 'tax').body, /estimated federal tax/);
+  assert.match(item(insights, 'tax').body, /no conversion or RMD is calculated/);
   const noRetirementAccounts = setup({ assets: [{ id: 'a', type: 'Cash', balance: 1000, rate: 0, investable: true }] });
   assert.equal(item(noRetirementAccounts.insights, 'tax'), undefined);
 });

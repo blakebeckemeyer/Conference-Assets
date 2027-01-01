@@ -1,11 +1,11 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { matchAnnual, debtYear, project } = require('./model.js');
+const { matchAnnual, debtYear, federalIncomeTax, project } = require('./model.js');
 
 function plan(overrides = {}) {
   return {
     age: 60, horizon: 63, salary: 100000, contribution: 500, matchRate: 50, matchLimit: 4,
-    spending: 20000, housing: 0, housingChanges: [], inflation: 0, otherIncome: 0, otherIncomeAge: 67,
+    spending: 20000, housing: 0, housingChanges: [], inflation: 0, otherIncome: 0, otherIncomeAge: 67, taxStatus: 'none',
     destination: 'a', assets: [{ id: 'a', balance: 100000, rate: 0, investable: true }],
     debts: [], ...overrides
   };
@@ -53,8 +53,8 @@ test('non-investable assets cannot cover withdrawals and first shortfall is reta
     age: 60, horizon: 63, contribution: 0, spending: 10000,
     assets: [{ id: 'a', balance: 5000, rate: 0, investable: true }, { id: 'home', balance: 500000, rate: 0, investable: false }]
   }), { retireAge: 60, partTimeIncome: 0, partTimeEnd: 60 });
-  assert.equal(result.firstShortfallAge, 60);
-  assert.equal(result.rows[0].shortfall, 5000);
+  assert.equal(result.firstSpendingGapAge, 60);
+  assert.equal(result.rows[0].spendingGap, 5000);
   assert.equal(result.rows[2].end, 0);
 });
 
@@ -148,7 +148,7 @@ test('Social Security starts at each entered claiming age and survivor estimate 
     primarySurvivorMonthly: 2500, partnerSurvivorMonthly: 2200
   });
   assert.deepEqual(result.rows.map(row => row.socialSecurity), [0, 24000, 36000, 26400, 0]);
-  assert.equal(result.rows[3].needed, 100000 - 26400);
+  assert.equal(result.rows[3].spendingGap, 100000 - 26400);
   assert.equal(result.rows[4].needed, 0);
   assert.equal(result.rows[4].housing, 0);
 });
@@ -188,4 +188,82 @@ test('claiming ages use separately entered SSA estimates and inflation', () => {
   assert.equal(later.rows[1].socialSecurity, 0);
   assert.ok(Math.abs(later.rows[3].socialSecurity - 30000 * 1.1 ** 3) < 0.001);
   assert.ok(early.rows[1].needed < later.rows[1].needed);
+});
+
+test('federal brackets use filing status, standard deduction, and inflation', () => {
+  assert.equal(federalIncomeTax('single', 16100, 0, 1), 0);
+  assert.equal(federalIncomeTax('single', 28500, 0, 1), 1240);
+  assert.ok(Math.abs(federalIncomeTax('single', 28501, 0, 1) - 1240.12) < 0.001);
+  assert.equal(federalIncomeTax('joint', 57000, 0, 1), 2480);
+  assert.equal(federalIncomeTax('single', 57000, 0, 2), 2480);
+});
+
+test('Social Security taxable benefits depend on other income and fixed thresholds', () => {
+  assert.equal(federalIncomeTax('single', 0, 30000, 1), 0);
+  assert.ok(Math.abs(federalIncomeTax('single', 30000, 30000, 1) - 3082) < 0.001);
+  assert.ok(federalIncomeTax('joint', 30000, 30000, 1) < 3082);
+});
+
+test('traditional withdrawals can make Social Security taxable in the expense strategy', () => {
+  const base = plan({ age: 67, horizon: 68, contribution: 0, spending: 70000, taxStatus: 'single',
+    assets: [{ id: 'a', type: 'Traditional IRA', balance: 100000, rate: 0, investable: true }] });
+  const retirement = { retireAge: 67, partTimeIncome: 0, partTimeEnd: 67, strategy: 'expenses', primaryClaimAge: 67, primaryMonthly: 2500 };
+  const row = project(base, retirement).rows[0];
+  assert.equal(row.socialSecurity, 30000);
+  assert.ok(row.federalTax > federalIncomeTax('single', row.traditionalWithdrawal, 0, 1));
+  assert.ok(Math.abs(row.grossWithdrawal + row.socialSecurity - row.federalTax - 70000) < 0.001);
+  const roth = project({ ...base, assets: [{ ...base.assets[0], type: 'Roth IRA' }] }, retirement).rows[0];
+  assert.equal(roth.federalTax, 0);
+  assert.equal(roth.grossWithdrawal, 40000);
+});
+
+test('expense strategy grosses up traditional withdrawals but assumes Roth withdrawals qualified', () => {
+  const base = plan({ age: 60, horizon: 61, contribution: 0, spending: 50000, taxStatus: 'single',
+    assets: [{ id: 'a', type: 'Traditional IRA', balance: 100000, rate: 0, investable: true }] });
+  const retirement = { retireAge: 60, partTimeIncome: 0, partTimeEnd: 60, strategy: 'expenses' };
+  const traditional = project(base, retirement).rows[0];
+  assert.ok(Math.abs(traditional.grossWithdrawal - 54340.9090909) < 0.001);
+  assert.ok(Math.abs(traditional.grossWithdrawal - traditional.federalTax - 50000) < 0.001);
+  assert.ok(traditional.spendingGap < 0.001);
+  const roth = project({ ...base, assets: [{ ...base.assets[0], type: 'Roth IRA' }] }, retirement).rows[0];
+  assert.equal(roth.grossWithdrawal, 50000);
+  assert.equal(roth.federalTax, 0);
+});
+
+test('gross-up follows account order and reports a funding gap when assets run out', () => {
+  const base = plan({ age: 60, horizon: 61, contribution: 0, spending: 50000, taxStatus: 'single',
+    assets: [
+      { id: 'a', type: 'Traditional 401(k)', balance: 20000, rate: 0, investable: true },
+      { id: 'b', type: 'Roth 401(k)', balance: 100000, rate: 0, investable: true }
+    ] });
+  const retirement = { retireAge: 60, partTimeIncome: 0, partTimeEnd: 60, strategy: 'expenses' };
+  const row = project(base, retirement).rows[0];
+  assert.equal(row.traditionalWithdrawal, 20000);
+  assert.equal(row.federalTax, 390);
+  assert.equal(row.grossWithdrawal, 50390);
+  assert.equal(row.spendingGap, 0);
+  const depleted = project({ ...base, assets: [base.assets[0]] }, retirement).rows[0];
+  assert.equal(depleted.grossWithdrawal, 20000);
+  assert.equal(depleted.spendingGap, 30390);
+  const reverse = project({ ...base, assets: [base.assets[1], base.assets[0]] }, retirement).rows[0];
+  assert.equal(reverse.grossWithdrawal, 50000);
+  assert.equal(reverse.federalTax, 0);
+});
+
+test('percentage withdrawals are gross and estimated tax creates a funding gap', () => {
+  const row = project(plan({ age: 60, horizon: 61, contribution: 0, spending: 40000, taxStatus: 'single',
+    assets: [{ id: 'a', type: 'Traditional IRA', balance: 1000000, rate: 0, investable: true }] }),
+  { retireAge: 60, partTimeIncome: 0, partTimeEnd: 60, strategy: 'rate', rate: 4 }).rows[0];
+  assert.equal(row.grossWithdrawal, 40000);
+  assert.equal(row.federalTax, 2620);
+  assert.equal(row.spendingGap, 2620);
+});
+
+test('taxes on other retirement income remain in the funding gap without assets', () => {
+  const row = project(plan({ age: 60, horizon: 61, contribution: 0, spending: 100000, taxStatus: 'single',
+    otherIncome: 100000, otherIncomeAge: 60, assets: [] }),
+  { retireAge: 60, partTimeIncome: 0, partTimeEnd: 60, strategy: 'expenses' }).rows[0];
+  assert.equal(row.grossWithdrawal, 0);
+  assert.equal(row.federalTax, 13170);
+  assert.equal(row.spendingGap, 13170);
 });
