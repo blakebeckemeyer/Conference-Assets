@@ -8,6 +8,10 @@ Assets use their individual annual return assumptions until an optional schedule
 
 Both people's contributions, destinations, and employer matches are in **Household savings**. Enable the second person under **Your household** to show their savings fields. Each match uses that person's own salary and contribution. Set the second person's retirement age in each scenario. All charts, household timing, and the horizon use the first person's age. The first person's retirement or hypothetical death starts household retirement spending; the second person's salary is used only for match, not household cash flow. Assets are pooled across the household, without modeling ownership or withdrawal restrictions.
 
+Disabling the second person temporarily excludes them from projections but keeps their details until the example is reset or the page is closed.
+
+Before household retirement, scheduled debt payments are assumed funded externally. During retirement, annual income and withdrawals pay estimated taxes and other spending first, then debts in their listed order. Available funds are applied to monthly debt payments; unpaid amounts remain in the balance and can accrue interest. The funding gap includes scheduled unpaid payments in that year, not overdue payments from previous years.
+
 For each scenario, enter each person's Social Security claiming age and their SSA-estimated monthly benefit **for that age**. The app does not recalculate the amount when the age changes or determine eligibility, claiming reductions, delayed credits, spousal benefits, or the earnings test. Benefits before household retirement are not modeled. Optional hypothetical death ages let you enter each person's **total** monthly survivor benefit; that amount replaces both individual benefits immediately after the other person's death, even before a claiming age. Confirm survivor timing and eligibility with SSA. All benefits use today's dollars and the plan's inflation assumption. Do not duplicate them in other retirement income. Household expenses and other income do not automatically change for a survivor. After the last death, cash flows cease, assets continue growing and debts remain outstanding; this is not an estate projection.
 
 Set a starting annual housing cost and add age-based changes to model downsizing or other changes in retirement housing expenses. Changes apply across scenarios, replace the prior amount from the chosen age onward, and are entered in today's dollars. Exclude mortgage payments already modeled as debt and housing costs from other retirement spending. The planner does not model property transactions, moving costs, or automatic changes to mortgage debt.
@@ -22,4 +26,4 @@ Use **Print or save PDF**, then select **Save as PDF** or **Microsoft Print to P
 
 This educational illustration is not individualized financial, tax, investment, or legal advice. It does not calculate RMDs, contribution limits, or conversion eligibility. Consult a qualified professional before acting.
 
-Run the model and insight checks with `node --test "Financial Planner\model.test.js" "Financial Planner\insights.test.js"` from the repository root.
+Run the checks with `node --test "Financial Planner\model.test.js" "Financial Planner\insights.test.js" "Financial Planner\app.test.js"` from the repository root.

@@ -9,18 +9,21 @@
     return Math.min(plan.contribution * 12, plan.salary * plan.matchLimit / 100) * plan.matchRate / 100;
   }
 
-  function debtYear(debt) {
+  function debtYear(debt, budget = Infinity) {
     let balance = debt.balance;
     let paid = 0;
+    let due = 0;
     let negativeAmortization = false;
     for (let month = 0; month < 12 && balance > 0.000001; month++) {
       const interest = balance * debt.rate / 100 / 12;
-      const payment = Math.min(debt.payment, balance + interest);
+      const scheduled = Math.min(debt.payment, balance + interest);
+      const payment = Math.min(scheduled, Math.max(0, budget - paid));
       if (payment + 0.000001 < interest) negativeAmortization = true;
       balance = Math.max(0, balance + interest - payment);
       paid += payment;
+      due += scheduled;
     }
-    return { balance, paid, negativeAmortization };
+    return { balance, paid, due, negativeAmortization };
   }
 
   // 2026 ordinary income brackets and base standard deductions: IRS Rev. Proc. 2025-32.
@@ -83,13 +86,7 @@
       }
       const housing = retired && householdAlive ? housingAmount * inflationFactor : 0;
       const start = assets.filter(a => a.investable).reduce((sum, a) => sum + a.balance, 0);
-      let debtPaid = 0;
-      for (const debt of householdAlive ? debts : []) {
-        const result = debtYear(debt);
-        debt.balance = result.balance;
-        debtPaid += result.paid;
-        negativeAmortization ||= result.negativeAmortization;
-      }
+      const scheduledDebt = householdAlive ? debts.reduce((sum, debt) => sum + debtYear(debt).paid, 0) : 0;
       let investmentGrowth = 0;
       for (const asset of assets) {
         const rate = asset.investable && returnRate !== null ? returnRate : asset.rate;
@@ -119,7 +116,8 @@
           socialSecurity = ss.partnerSurvivorMonthly * 12 * inflationFactor;
         }
       }
-      const expenses = retired && householdAlive ? plan.spending * inflationFactor + housing + debtPaid : 0;
+      const livingExpenses = retired && householdAlive ? plan.spending * inflationFactor + housing : 0;
+      const expenses = retired && householdAlive ? livingExpenses + scheduledDebt : 0;
       const income = partTime + otherIncome + socialSecurity;
       const ordinaryIncome = partTime + otherIncome;
       const taxStatus = plan.taxStatus;
@@ -157,7 +155,18 @@
         if (isTraditional(asset)) traditionalWithdrawal += withdrawn;
       }
       const federalTax = retired && householdAlive ? taxFor(traditionalWithdrawal) : 0;
-      const spendingGap = Math.max(0, expenses - (income + grossWithdrawal - federalTax));
+      let debtBudget = retired ? Math.max(0, income + grossWithdrawal - federalTax - livingExpenses) : Infinity;
+      let debtPaid = 0;
+      let debtDue = 0;
+      for (const debt of householdAlive ? debts : []) {
+        const result = debtYear(debt, debtBudget);
+        debt.balance = result.balance;
+        debtBudget -= result.paid;
+        debtPaid += result.paid;
+        debtDue += result.due;
+        negativeAmortization ||= result.negativeAmortization;
+      }
+      const spendingGap = retired && householdAlive ? Math.max(0, livingExpenses + debtDue + federalTax - income - grossWithdrawal) : 0;
       const shortfall = scenario.strategy === 'rate' ? remainingTarget : 0;
       const needed = scenario.strategy === 'rate' ? rateTarget : grossWithdrawal;
       if (retired && firstRetirement.needed === undefined) firstRetirement.needed = needed;

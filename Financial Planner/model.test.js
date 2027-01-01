@@ -26,6 +26,40 @@ test('monthly debt amortization caps payoff and detects unpaid interest', () => 
   assert.equal(growing.negativeAmortization, true);
 });
 
+test('unfunded retirement debt remains outstanding and keeps producing a gap', () => {
+  const result = project(plan({
+    age: 60, horizon: 63, contribution: 0, spending: 0, assets: [],
+    debts: [{ balance: 2400, rate: 0, payment: 100 }]
+  }), { retireAge: 60, partTimeIncome: 0, partTimeEnd: 60 });
+  assert.deepEqual(result.rows.map(row => row.debtPaid), [0, 0, 0]);
+  assert.deepEqual(result.rows.map(row => row.debtEnd), [2400, 2400, 2400]);
+  assert.deepEqual(result.rows.map(row => row.spendingGap), [1200, 1200, 1200]);
+});
+
+test('retirement cash pays living costs first and debts in order, accruing unpaid interest', () => {
+  const result = project(plan({
+    age: 60, horizon: 62, contribution: 0, spending: 500, otherIncome: 1000, otherIncomeAge: 60, assets: [],
+    debts: [{ balance: 1200, rate: 0, payment: 100 }, { balance: 1000, rate: 12, payment: 100 }]
+  }), { retireAge: 60, partTimeIncome: 0, partTimeEnd: 60 });
+  assert.equal(result.rows[0].debtPaid, 500);
+  assert.ok(result.rows[0].debtEnd > 1700);
+  assert.equal(result.rows[0].spendingGap, 1900);
+  assert.equal(result.negativeAmortization, true);
+  assert.equal(result.rows[1].debtPaid, 500);
+});
+
+test('pre-retirement debt remains externally funded, and percentage withdrawals fund debt', () => {
+  const result = project(plan({
+    age: 60, horizon: 62, contribution: 0, spending: 0,
+    assets: [{ id: 'a', balance: 10000, rate: 0, investable: true }],
+    debts: [{ balance: 2400, rate: 0, payment: 100 }]
+  }), { retireAge: 61, partTimeIncome: 0, partTimeEnd: 61, strategy: 'rate', rate: 5 });
+  assert.equal(result.rows[0].debtPaid, 1200);
+  assert.equal(result.rows[1].debtPaid, 500);
+  assert.equal(result.rows[1].debtEnd, 700);
+  assert.equal(result.rows[1].spendingGap, 700);
+});
+
 test('projects contributions, temporary part-time income, and retirement withdrawals', () => {
   const result = project(plan(), scenario);
   assert.equal(result.rows[0].contribution, 8000);
